@@ -84,6 +84,7 @@ def test_ollama_sends_schema_correction_and_thinking_option(think):
         content = json.loads(payload["messages"][1]["content"])
         assert content["previous_plan"]["operation"] == "select"
         assert content["correction_feedback"] == "Use a row count."
+        assert "edit only the fields" in payload["messages"][0]["content"]
         return httpx.Response(200, json={
             "done": True, "done_reason": "stop", "message": {"content": INTENT.model_dump_json()},
             "prompt_eval_count": 12, "eval_count": 8, "prompt_eval_cached_count": 4,

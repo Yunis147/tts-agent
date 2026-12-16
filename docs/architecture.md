@@ -175,6 +175,8 @@ V2_WRITES_ENABLED=false
 
 ## 5. Provider abstraction and token optimization
 - Common provider method: structured intent generation/correction; normalize errors and usage metadata.
+- Calendar context includes only the named ranges mentioned in the question or its clarification answers. Join examples are included when the selected schema contains relationships.
+- The terminal keeps one pipeline per session, reuses its schema cache, and reports the provider's token counts alongside the model-call count. It keeps the last 20 executed SQL statements with redacted bindings. The audit log stores status, timing, usage, and retry metadata without question text, bindings, or returned rows.
 - Configure providers through the environment settings above. Omit the Ollama thinking option from requests when `OLLAMA_THINK` is unset or blank.
 - Intent and ambiguity share one call; schema selection, builder, validators and output are local by default.
 - Cache schema, use compact JSON, relevant tables, limited conversation context and verified templates.

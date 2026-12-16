@@ -19,6 +19,7 @@ from server.database.execution_errors import QueryExecutionError, classify_mysql
 from server.database.executor import ExecutionResult, ReadOnlyExecutor
 from server.llm.factory import create_provider
 from server.llm.provider import IntentProvider, ProviderError, SQLReviewer
+from server.models.provider import TokenUsage
 
 
 class QueryExecutor(Protocol):
@@ -40,6 +41,7 @@ class PipelineResult:
     corrections: int = 0
     events: tuple[PipelineEvent, ...] = ()
     execution: ExecutionResult | None = None
+    usage: tuple[TokenUsage, ...] = ()
 
 
 def decide_validation(report: ValidationResult) -> Literal["execute", "correct", "clarify", "reject", "fail"]:
@@ -69,13 +71,18 @@ class QueryPipeline:
     def cancel_pending(self) -> None:
         self._intents.cancel_pending()
 
+    @property
+    def awaiting_clarification(self) -> bool:
+        return self._intents.awaiting_clarification
+
     def submit(self, question: str, *, follow_up: bool = False) -> PipelineResult:
         calls = 0
         corrections = 0
         events: list[PipelineEvent] = []
+        usage: list[TokenUsage] = []
 
         def finish(status, code, message, execution=None) -> PipelineResult:
-            return PipelineResult(status, code, message, calls, corrections, tuple(events), execution)
+            return PipelineResult(status, code, message, calls, corrections, tuple(events), execution, tuple(usage))
 
         def schema_failure(error: SQLAlchemyError) -> PipelineResult:
             original = getattr(error, "orig", None)
@@ -88,10 +95,13 @@ class QueryPipeline:
             turn = self._intents.submit(question, follow_up=follow_up, remember=False)
         except ProviderError as error:
             calls += 1
+            usage.append(error.failure.usage)
             return finish("failed", error.failure.code, str(error))
         except SQLAlchemyError as error:
             return schema_failure(error)
         calls += int(turn.provider is not None)
+        if turn.provider is not None:
+            usage.append(turn.usage)
         if turn.intent.status != "plan":
             status = "clarification" if turn.intent.status == "clarification" else "rejected"
             return finish(status, turn.intent.status, turn.intent.message)
@@ -126,6 +136,8 @@ class QueryPipeline:
                     available_review_calls=self._settings.max_llm_calls_per_turn - calls,
                 )
                 calls += report.review_calls
+                if report.review_calls:
+                    usage.append(report.review_usage)
                 decision = decide_validation(report)
                 if decision == "execute":
                     try:
@@ -168,10 +180,12 @@ class QueryPipeline:
             corrections += 1
             events.append(PipelineEvent("correct", reason))
             try:
-                proposed = self._provider.generate_intent(correction).intent
+                reply = self._provider.generate_intent(correction)
             except ProviderError as error:
+                usage.append(error.failure.usage)
                 return finish("failed", error.failure.code, str(error))
-            proposed = unresolved_intent(correction, proposed, anchor)
+            usage.append(reply.usage)
+            proposed = unresolved_intent(correction, reply.intent, anchor)
             if proposed.plan is None:
                 if proposed.status == "clarification":
                     reply = self._intents.request_clarification(request, anchor, proposed.message)

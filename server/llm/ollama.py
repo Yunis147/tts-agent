@@ -1,6 +1,6 @@
 import httpx
 
-from server.llm.prompts import REVIEW_PROMPT, SYSTEM_PROMPT, request_json
+from server.llm.prompts import REVIEW_PROMPT, intent_prompt, request_json
 from server.llm.provider import ProviderError, Response, error_for_status, parse_response, token_count
 from server.models.intent import Contract, IntentRequest, IntentResponse
 from server.models.provider import ErrorCode, ProviderFailure, ProviderResult, TokenUsage
@@ -24,7 +24,7 @@ class OllamaProvider:
         self._transport = transport
 
     def generate_intent(self, request: IntentRequest) -> ProviderResult:
-        intent, usage = self._generate(request, IntentResponse, SYSTEM_PROMPT)
+        intent, usage = self._generate(request, IntentResponse, intent_prompt(request))
         return ProviderResult(provider="ollama", model=self.model, intent=intent, usage=usage)
 
     def review_query(self, request: ReviewRequest) -> ReviewResult:

@@ -49,7 +49,7 @@ class ReadOnlyExecutor:
                 host=settings.host, port=settings.port, database=settings.database, user=settings.user,
                 password=settings.password.get_secret_value(), connection_timeout=settings.connect_timeout,
                 read_timeout=settings.read_timeout, write_timeout=settings.write_timeout,
-                allow_local_infile=False, buffered=False,
+                allow_local_infile=False, buffered=False, use_pure=True,
             )
             with connection.cursor() as session:
                 session.execute("SET SESSION max_execution_time = %s", (self._timeout_ms,))

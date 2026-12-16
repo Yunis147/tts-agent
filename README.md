@@ -118,3 +118,28 @@ With the seeded MySQL database running and the reader configured in `.env`, run:
 ```
 
 The preview prints three questions with their executed SQL, bound values, result rows, query timing, and correction count. On the seeded data, expect five customers, an empty result for customers with no ID, and each customer's order count after a scripted grouping correction. The model responses are scripted and the result rows come from MySQL. The correction example requires at least one correction and two model calls in the configured per-turn budgets. The interactive prompt comes in Phase G.
+
+## Phase G interactive terminal
+
+Start MySQL and Ollama. Set `LLM_PROVIDER=ollama` and `LLM_MODEL` to your installed model in `.env`, then run:
+
+```powershell
+.\.venv\Scripts\python.exe -m server
+```
+
+Type a question at `Ask>` and answer any clarification at `Clarification>`. For example, ask “List the names of customers in Pune in alphabetical order,” then enter `/followup Change the city filter to Hyderabad.`
+
+| Command | Action |
+|---|---|
+| `/followup <question>` | Build on the last successful query. |
+| `/history` | Show the last 20 executed statements of this session with user-supplied bindings redacted. |
+| `/cancel` | Clear a pending clarification. |
+| `/exit` | Close the terminal session. |
+
+Successful turns show SQL, redacted bindings, result rows, database time, model calls, and reported tokens. Audit records go to `logs/query-audit.jsonl` by default and contain status, usage, and timing metadata. Use `--audit-log PATH` to choose a different destination.
+
+To run the live correction and terminal checks against the seeded database:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -s tests/test_live_execution.py tests/test_live_cli.py --live-provider=ollama
+```

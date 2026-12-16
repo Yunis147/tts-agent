@@ -1,4 +1,6 @@
-from server.models.intent import Contract
+import json
+
+from server.models.intent import Contract, IntentRequest
 
 SYSTEM_PROMPT = """Convert the question into a structured read-only MySQL query intent.
 Read the question and schema_context fields of the input JSON. Return a plan
@@ -35,6 +37,33 @@ grouping, aggregations, date boundaries, ordering and limits. Return correct whe
 the query matches the question, incorrect for a concrete mismatch, or uncertain
 when meaning cannot be verified. Return only a JSON verdict and a short reason.
 Do not rewrite or execute the query."""
+
+
+def intent_prompt(request: IntentRequest) -> str:
+    prompt = SYSTEM_PROMPT
+    try:
+        context = json.loads(request.schema_context)
+    except ValueError:
+        context = None
+    if isinstance(context, dict) and isinstance(context.get("schema"), dict) and context["schema"].get("relationships"):
+        prompt += """
+
+Join example: Count loans per reader, keeping readers who have no loans.
+Example schema: readers(id), loans(id, reader_id), relationship reader_loans.
+Example plan:
+{"operation":"select","entities":{"base":"readers","related":["loans"]},"projections":["readers.id"],"joins":[{"type":"left","relationship":"reader_loans"}],"metrics":[{"alias":"loan_count","function":"count","field":"loans.id"}],"group_by":["readers.id"]}
+Use table names in entities.related. Put relationship names only in joins.
+Include one join for each related table, in the same order. For each requested
+group identifier, include it in both projections and group_by."""
+    if request.previous_plan is None:
+        return prompt
+    return prompt + """
+
+Correction task: copy previous_plan into the new plan and edit only the fields
+needed to address correction_feedback. Preserve existing metric aliases,
+projections, filters, joins, ordering, and the presence or absence of a limit
+unless the feedback calls for a change. When feedback requests a missing
+GROUP BY, add the required fields to group_by and leave everything else intact."""
 
 
 def request_json(request: Contract) -> str:

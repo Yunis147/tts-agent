@@ -65,6 +65,10 @@ class IntentSession:
     def cancel_pending(self) -> None:
         self._pending = None
 
+    @property
+    def awaiting_clarification(self) -> bool:
+        return self._pending is not None
+
     def remember(self, request: IntentRequest, plan: QueryPlan) -> None:
         self._resolved = FollowUpContext(question=request.question, clarifications=request.clarifications, plan=plan)
 

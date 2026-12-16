@@ -6,7 +6,7 @@ Read [prd.md](prd.md) and [architecture.md](architecture.md) first. Checkboxes t
 2. Test a broad set of distinct inputs across the phase, including realistic examples, invalid inputs, and boundary cases. Use real MySQL tests for database behavior.
 3. Fix failures without weakening security and run the full regression suite at the end of the phase.
 4. Report commands, results, changed files, and blockers for a single phase review. Show two or three representative examples with their inputs and visible outputs. Report input coverage separately from the total regression test count. Get approval before starting the next phase.
-Use mocks by default. Live provider tests require permission and configured quota/model. Skipped mandatory tests are blockers.
+Run the automated feature and regression tests first. Then run live Ollama checks through the full application path available in the phase, including MySQL once execution is available. Record the model, results, and any remaining blocker. Gemini live checks still require separate authorization and a configured quota and model.
 
 ## Phase A — Foundation and MySQL
 | Feature | Implement | Test before moving on |

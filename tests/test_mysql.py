@@ -240,7 +240,7 @@ def _select_using_compiled_payload(settings, plan_json):
         host=settings.host, port=settings.port, database=settings.database,
         user=settings.user, password=settings.password.get_secret_value(),
         connection_timeout=settings.connect_timeout, read_timeout=settings.read_timeout,
-        write_timeout=settings.write_timeout, allow_local_infile=False, buffered=False,
+        write_timeout=settings.write_timeout, allow_local_infile=False, buffered=False, use_pure=True,
     ) as connection:
         with connection.cursor(prepared=True) as cursor:
             cursor.execute(checked.sql, checked.parameters)

@@ -46,5 +46,6 @@ def calendar_context(today: date, text: str) -> dict[str, object]:
         "ranges_start_inclusive_end_exclusive": {
             name: (start.isoformat(), end.isoformat())
             for name, (start, end) in relative_dates(today, text).items()
+            if re.search(rf"\b{re.escape(name)}\b", text, re.IGNORECASE)
         },
     }
