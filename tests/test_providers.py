@@ -8,6 +8,7 @@ from pydantic import SecretStr
 from server.config.settings import AppSettings
 from server.llm.factory import create_provider
 from server.llm.gemini import GeminiProvider
+from server.llm.groq import GroqProvider
 from server.llm.ollama import OllamaProvider
 from server.llm.provider import ProviderError
 from server.models.intent import IntentRequest, IntentResponse, QueryPlan
@@ -29,6 +30,7 @@ def test_factory_switches_via_environment_without_contacting_providers(tmp_path,
     for name, kind, extra in [
         ("ollama", OllamaProvider, "OLLAMA_THINK=false\n"),
         ("gemini", GeminiProvider, "GEMINI_API_KEY=fake-for-testing\n"),
+        ("groq", GroqProvider, "GROQ_API_KEY=fake-for-testing\n"),
     ]:
         env.write_text(f"LLM_PROVIDER={name}\nLLM_MODEL=example\nLLM_TIMEOUT_SECONDS=9\n{extra}", encoding="utf-8")
         provider = create_provider(AppSettings.from_env(env))
@@ -36,6 +38,26 @@ def test_factory_switches_via_environment_without_contacting_providers(tmp_path,
         assert (provider.model, provider.timeout_seconds) == ("example", 9)
         if isinstance(provider, OllamaProvider):
             assert provider.think is False
+
+
+def test_groq_sends_structured_intent_request_and_reports_usage():
+    def handle(request):
+        payload = json.loads(request.content)
+        assert str(request.url) == "https://api.groq.com/openai/v1/chat/completions"
+        assert request.headers["Authorization"] == "Bearer fixture-key"
+        assert payload["model"] == "openai/gpt-oss-120b"
+        assert payload["response_format"]["json_schema"]["schema"] == IntentResponse.model_json_schema()
+        return httpx.Response(200, json={
+            "choices": [{"finish_reason": "stop", "message": {"content": INTENT.model_dump_json()}}],
+            "usage": {"prompt_tokens": 12, "completion_tokens": 8, "total_tokens": 20},
+        })
+
+    provider = GroqProvider(
+        model="openai/gpt-oss-120b", api_key=SecretStr("fixture-key"),
+        timeout_seconds=5, transport=httpx.MockTransport(handle),
+    )
+    result = provider.generate_intent(REQUEST)
+    assert (result.provider, result.intent, result.usage.total_tokens) == ("groq", INTENT, 20)
 
 
 def test_mock_scripts_success_failure_usage_and_exhaustion():

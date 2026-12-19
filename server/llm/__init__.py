@@ -1,1 +1,1 @@
-"""Structured intent adapters for Gemini, Ollama and scripted tests."""
+"""Structured intent adapters for Gemini, Groq, Ollama, and scripted tests."""

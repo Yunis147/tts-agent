@@ -1,0 +1,1161 @@
+{
+  "schema_version": 1,
+  "database": "sakila",
+  "mysql_version": "8.0.43",
+  "model": "openai/gpt-oss-120b",
+  "selected_ids": [
+    "SAK-005",
+    "SAK-006",
+    "SAK-025",
+    "SAK-028",
+    "SAK-033",
+    "SAK-035",
+    "SAK-038",
+    "SAK-039",
+    "SAK-041",
+    "SAK-043",
+    "SAK-044",
+    "SAK-046"
+  ],
+  "started_at": "2026-12-19T14:38:46.356556+00:00",
+  "complete": true,
+  "cases": [
+    {
+      "id": "SAK-005",
+      "category": "easy",
+      "passed": true,
+      "turns": [
+        {
+          "input": "How many films run for more than 150 minutes?",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM film WHERE length > 150",
+            "ordered": false,
+            "rows": [
+              [
+                242
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2388,
+              "output_tokens": 302,
+              "total_tokens": 2690
+            }
+          ],
+          "elapsed_ms": 6579.13,
+          "columns": [
+            "film_count"
+          ],
+          "rows": [
+            [
+              242
+            ]
+          ],
+          "sql": "SELECT count(*) AS `film_count` \nFROM `film` \nWHERE `film`.`length` > ? \n LIMIT ?",
+          "mysql_ms": 302.73
+        }
+      ],
+      "trace": [
+        {
+          "stage": "groq_http",
+          "status": 200
+        },
+        {
+          "stage": "groq_intent",
+          "intent": {
+            "status": "plan",
+            "plan": {
+              "operation": "select",
+              "entities": {
+                "base": "film"
+              },
+              "filters": [
+                {
+                  "op": "gt",
+                  "value": 150,
+                  "field": "film.length"
+                }
+              ],
+              "metrics": [
+                {
+                  "alias": "film_count",
+                  "function": "count"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stage": "sql_compile",
+          "sql": "SELECT count(*) AS `film_count` \nFROM `film` \nWHERE `film`.`length` > ? \n LIMIT ?"
+        }
+      ],
+      "ollama_passed": false
+    },
+    {
+      "id": "SAK-006",
+      "category": "easy",
+      "passed": true,
+      "turns": [
+        {
+          "input": "How many films cost exactly $0.99 to rent?",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM film WHERE rental_rate = 0.99",
+            "ordered": false,
+            "rows": [
+              [
+                341
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2389,
+              "output_tokens": 331,
+              "total_tokens": 2720
+            }
+          ],
+          "elapsed_ms": 16088.54,
+          "columns": [
+            "film_count"
+          ],
+          "rows": [
+            [
+              341
+            ]
+          ],
+          "sql": "SELECT count(*) AS `film_count` \nFROM `film` \nWHERE `film`.`rental_rate` = ? \n LIMIT ?",
+          "mysql_ms": 103.13
+        }
+      ],
+      "trace": [
+        {
+          "stage": "groq_http",
+          "status": 200
+        },
+        {
+          "stage": "groq_intent",
+          "intent": {
+            "status": "plan",
+            "plan": {
+              "operation": "select",
+              "entities": {
+                "base": "film"
+              },
+              "filters": [
+                {
+                  "op": "eq",
+                  "value": 0.99,
+                  "field": "film.rental_rate"
+                }
+              ],
+              "metrics": [
+                {
+                  "alias": "film_count",
+                  "function": "count"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "stage": "sql_compile",
+          "sql": "SELECT count(*) AS `film_count` \nFROM `film` \nWHERE `film`.`rental_rate` = ? \n LIMIT ?"
+        }
+      ],
+      "ollama_passed": false
+    },
+    {
+      "id": "SAK-025",
+      "category": "medium",
+      "passed": false,
+      "turns": [
+        {
+          "input": "Show each country's name and its number of cities. Return the top five by city count, breaking ties alphabetically by country name.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT co.country, COUNT(*) AS city_count FROM country AS co JOIN city AS ci ON ci.country_id = co.country_id GROUP BY co.country_id, co.country ORDER BY city_count DESC, co.country LIMIT 5",
+            "ordered": true,
+            "rows": [
+              [
+                "India",
+                60
+              ],
+              [
+                "China",
+                53
+              ],
+              [
+                "United States",
+                35
+              ],
+              [
+                "Japan",
+                31
+              ],
+              [
+                "Mexico",
+                30
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": "Returned columns differ in number.",
+          "model_calls": 2,
+          "corrections": 1,
+          "usage": [
+            {
+              "input_tokens": 2517,
+              "output_tokens": 707,
+              "total_tokens": 3224
+            },
+            {
+              "input_tokens": 2706,
+              "output_tokens": 584,
+              "total_tokens": 3290
+            }
+          ],
+          "elapsed_ms": 22315.46,
+          "columns": [
+            "country_id",
+            "country",
+            "city_count"
+          ],
+          "rows": [
+            [
+              44,
+              "India",
+              60
+            ],
+            [
+              23,
+              "China",
+              53
+            ],
+            [
+              103,
+              "United States",
+              35
+            ],
+            [
+              50,
+              "Japan",
+              31
+            ],
+            [
+              60,
+              "Mexico",
+              30
+            ]
+          ],
+          "sql": "SELECT `country`.`country_id`, `country`.`country`, count(`city`.`city_id`) AS `city_count` \nFROM `country` LEFT OUTER JOIN `city` ON `city`.`country_id` = `country`.`country_id` GROUP BY `country`.`country_id`, `country`.`country` ORDER BY count(`city`.`city_id`) DESC, `country`.`country` ASC \n LIMIT ?",
+          "mysql_ms": 319.92
+        }
+      ],
+      "trace": [
+        {
+          "stage": "groq_http",
+          "status": 200
+        },
+        {
+          "stage": "groq_intent",
+          "intent": {
+            "status": "plan",
+            "plan": {
+              "operation": "select",
+              "entities": {
+                "base": "country",
+                "related": [
+                  "city"
+                ]
+              },
+              "projections": [
+                "country.country_id",
+                "country.country"
+              ],
+              "joins": [
+                {
+                  "type": "left",
+                  "relationship": "fk_city_country"
+                }
+              ],
+              "metrics": [
+                {
+                  "alias": "city_count",
+                  "function": "count",
+                  "field": "city.city_id"
+                }
+              ],
+              "group_by": [
+                "country.country_id"
+              ],
+              "order_by": [
+                {
+                  "metric": "city_count",
+                  "direction": "desc"
+                },
+                {
+                  "field": "country.country",
+                  "direction": "asc"
+                }
+              ],
+              "limit": 5
+            }
+          }
+        },
+        {
+          "stage": "sql_compile",
+          "issue": "Nonaggregate projections and sort fields must appear in GROUP BY."
+        },
+        {
+          "stage": "groq_http",
+          "status": 200
+        },
+        {
+          "stage": "groq_intent",
+          "intent": {
+            "status": "plan",
+            "plan": {
+              "operation": "select",
+              "entities": {
+                "base": "country",
+                "related": [
+                  "city"
+                ]
+              },
+              "projections": [
+                "country.country_id",
+                "country.country"
+              ],
+              "joins": [
+                {
+                  "type": "left",
+                  "relationship": "fk_city_country"
+                }
+              ],
+              "metrics": [
+                {
+                  "alias": "city_count",
+                  "function": "count",
+                  "field": "city.city_id"
+                }
+              ],
+              "group_by": [
+                "country.country_id",
+                "country.country"
+              ],
+              "order_by": [
+                {
+                  "metric": "city_count",
+                  "direction": "desc"
+                },
+                {
+                  "field": "country.country",
+                  "direction": "asc"
+                }
+              ],
+              "limit": 5
+            }
+          }
+        },
+        {
+          "stage": "sql_compile",
+          "sql": "SELECT `country`.`country_id`, `country`.`country`, count(`city`.`city_id`) AS `city_count` \nFROM `country` LEFT OUTER JOIN `city` ON `city`.`country_id` = `country`.`country_id` GROUP BY `country`.`country_id`, `country`.`country` ORDER BY count(`city`.`city_id`) DESC, `country`.`country` ASC \n LIMIT ?"
+        }
+      ],
+      "ollama_passed": false
+    },
+    {
+      "id": "SAK-028",
+      "category": "medium",
+      "passed": true,
+      "turns": [
+        {
+          "input": "Show the total payment amount per customer ID. Return the top five by amount, breaking ties by lowest customer ID.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT customer_id, SUM(amount) AS total_amount FROM payment GROUP BY customer_id ORDER BY total_amount DESC, customer_id LIMIT 5",
+            "ordered": true,
+            "rows": [
+              [
+                526,
+                {
+                  "type": "decimal",
+                  "value": "221.55"
+                }
+              ],
+              [
+                148,
+                {
+                  "type": "decimal",
+                  "value": "216.54"
+                }
+              ],
+              [
+                144,
+                {
+                  "type": "decimal",
+                  "value": "195.58"
+                }
+              ],
+              [
+                137,
+                {
+                  "type": "decimal",
+                  "value": "194.61"
+                }
+              ],
+              [
+                178,
+                {
+                  "type": "decimal",
+                  "value": "194.61"
+                }
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2653,
+              "output_tokens": 725,
+              "total_tokens": 3378
+            }
+          ],
+          "elapsed_ms": 1918.86,
+          "columns": [
+            "customer_id",
+            "total_amount"
+          ],
+          "rows": [
+            [
+              526,
+              {
+                "type": "decimal",
+                "value": "221.55"
+              }
+            ],
+            [
+              148,
+              {
+                "type": "decimal",
+                "value": "216.54"
+              }
+            ],
+            [
+              144,
+              {
+                "type": "decimal",
+                "value": "195.58"
+              }
+            ],
+            [
+              137,
+              {
+                "type": "decimal",
+                "value": "194.61"
+              }
+            ],
+            [
+              178,
+              {
+                "type": "decimal",
+                "value": "194.61"
+              }
+            ]
+          ],
+          "sql": "SELECT `customer`.`customer_id`, sum(`payment`.`amount`) AS `total_amount` \nFROM `customer` INNER JOIN `payment` ON `payment`.`customer_id` = `customer`.`customer_id` GROUP BY `customer`.`customer_id` ORDER BY sum(`payment`.`amount`) DESC, `customer`.`customer_id` ASC \n LIMIT ?",
+          "mysql_ms": 83.05
+        }
+      ],
+      "groq_http_statuses": [
+        200
+      ]
+    },
+    {
+      "id": "SAK-033",
+      "category": "hard",
+      "passed": true,
+      "turns": [
+        {
+          "input": "For rentals started in July 2005, show store ID and rental count for the store that owned the inventory copy. Keep only stores with more than 1,000 such rentals and sort by store ID.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT i.store_id, COUNT(*) FROM rental AS r JOIN inventory AS i ON i.inventory_id = r.inventory_id WHERE r.rental_date >= '2005-07-01' AND r.rental_date < '2005-08-01' GROUP BY i.store_id HAVING COUNT(*) > 1000 ORDER BY i.store_id",
+            "ordered": true,
+            "rows": [
+              [
+                1,
+                3334
+              ],
+              [
+                2,
+                3375
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 3015,
+              "output_tokens": 1089,
+              "total_tokens": 4104
+            }
+          ],
+          "elapsed_ms": 17525.61,
+          "columns": [
+            "store_id",
+            "rental_count"
+          ],
+          "rows": [
+            [
+              1,
+              3334
+            ],
+            [
+              2,
+              3375
+            ]
+          ],
+          "sql": "SELECT `store`.`store_id`, count(`rental`.`rental_id`) AS `rental_count` \nFROM `store` INNER JOIN `inventory` ON `inventory`.`store_id` = `store`.`store_id` INNER JOIN `rental` ON `rental`.`inventory_id` = `inventory`.`inventory_id` \nWHERE `rental`.`rental_date` >= ? AND `rental`.`rental_date` < ? GROUP BY `store`.`store_id` \nHAVING count(`rental`.`rental_id`) > ? ORDER BY `store`.`store_id` ASC \n LIMIT ?",
+          "mysql_ms": 108.19
+        }
+      ],
+      "groq_http_statuses": [
+        200
+      ]
+    },
+    {
+      "id": "SAK-035",
+      "category": "hard",
+      "passed": false,
+      "turns": [
+        {
+          "input": "For film IDs 1 through 20, show each film's ID, title and physical copy count, including films with zero copies. Sort by film ID.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT f.film_id, f.title, COUNT(i.inventory_id) FROM film AS f LEFT JOIN inventory AS i ON i.film_id = f.film_id WHERE f.film_id BETWEEN 1 AND 20 GROUP BY f.film_id, f.title ORDER BY f.film_id",
+            "ordered": true,
+            "rows": [
+              [
+                1,
+                "ACADEMY DINOSAUR",
+                8
+              ],
+              [
+                2,
+                "ACE GOLDFINGER",
+                3
+              ],
+              [
+                3,
+                "ADAPTATION HOLES",
+                4
+              ],
+              [
+                4,
+                "AFFAIR PREJUDICE",
+                7
+              ],
+              [
+                5,
+                "AFRICAN EGG",
+                3
+              ],
+              [
+                6,
+                "AGENT TRUMAN",
+                6
+              ],
+              [
+                7,
+                "AIRPLANE SIERRA",
+                5
+              ],
+              [
+                8,
+                "AIRPORT POLLOCK",
+                4
+              ],
+              [
+                9,
+                "ALABAMA DEVIL",
+                5
+              ],
+              [
+                10,
+                "ALADDIN CALENDAR",
+                7
+              ],
+              [
+                11,
+                "ALAMO VIDEOTAPE",
+                7
+              ],
+              [
+                12,
+                "ALASKA PHANTOM",
+                7
+              ],
+              [
+                13,
+                "ALI FOREVER",
+                4
+              ],
+              [
+                14,
+                "ALICE FANTASIA",
+                0
+              ],
+              [
+                15,
+                "ALIEN CENTER",
+                6
+              ],
+              [
+                16,
+                "ALLEY EVOLUTION",
+                4
+              ],
+              [
+                17,
+                "ALONE TRIP",
+                6
+              ],
+              [
+                18,
+                "ALTER VICTORY",
+                6
+              ],
+              [
+                19,
+                "AMADEUS HOLY",
+                6
+              ],
+              [
+                20,
+                "AMELIE HELLFIGHTERS",
+                3
+              ]
+            ]
+          },
+          "status": "rejected",
+          "code": "unsupported",
+          "message": "Physical copy count requires a related table not present in schema.",
+          "failure": "Expected a result, got rejected: Physical copy count requires a related table not present in schema.",
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2408,
+              "output_tokens": 223,
+              "total_tokens": 2631
+            }
+          ],
+          "elapsed_ms": 15511.14
+        }
+      ],
+      "groq_http_statuses": [
+        200
+      ]
+    },
+    {
+      "id": "SAK-038",
+      "category": "follow_up",
+      "passed": true,
+      "turns": [
+        {
+          "input": "Count the rentals started from July 1, 2005 inclusive through August 1, 2005 exclusive.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM rental WHERE rental_date >= '2005-07-01' AND rental_date < '2005-08-01'",
+            "ordered": false,
+            "rows": [
+              [
+                6709
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2338,
+              "output_tokens": 488,
+              "total_tokens": 2826
+            }
+          ],
+          "elapsed_ms": 18166.5,
+          "columns": [
+            "rental_count"
+          ],
+          "rows": [
+            [
+              6709
+            ]
+          ],
+          "sql": "SELECT count(*) AS `rental_count` \nFROM `rental` \nWHERE `rental`.`rental_date` >= ? AND `rental`.`rental_date` < ? \n LIMIT ?",
+          "mysql_ms": 48.16
+        },
+        {
+          "input": "/followup Use June 1 inclusive through July 1 exclusive of 2005 instead.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM rental WHERE rental_date >= '2005-06-01' AND rental_date < '2005-07-01'",
+            "ordered": false,
+            "rows": [
+              [
+                2311
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2631,
+              "output_tokens": 437,
+              "total_tokens": 3068
+            }
+          ],
+          "elapsed_ms": 16487.16,
+          "columns": [
+            "rental_count"
+          ],
+          "rows": [
+            [
+              2311
+            ]
+          ],
+          "sql": "SELECT count(*) AS `rental_count` \nFROM `rental` \nWHERE `rental`.`rental_date` >= ? AND `rental`.`rental_date` < ? \n LIMIT ?",
+          "mysql_ms": 44.32
+        }
+      ],
+      "groq_http_statuses": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "SAK-039",
+      "category": "follow_up",
+      "passed": true,
+      "turns": [
+        {
+          "input": "Show store 1's total number of inventory copies.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM inventory WHERE store_id = 1",
+            "ordered": false,
+            "rows": [
+              [
+                2270
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2543,
+              "output_tokens": 524,
+              "total_tokens": 3067
+            }
+          ],
+          "elapsed_ms": 17044.68,
+          "columns": [
+            "total_inventory"
+          ],
+          "rows": [
+            [
+              2270
+            ]
+          ],
+          "sql": "SELECT count(*) AS `total_inventory` \nFROM `inventory` \nWHERE `inventory`.`store_id` = ? \n LIMIT ?",
+          "mysql_ms": 55.43
+        },
+        {
+          "input": "/followup Change the store to store 2.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM inventory WHERE store_id = 2",
+            "ordered": false,
+            "rows": [
+              [
+                2311
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2821,
+              "output_tokens": 272,
+              "total_tokens": 3093
+            }
+          ],
+          "elapsed_ms": 16836.38,
+          "columns": [
+            "total_inventory"
+          ],
+          "rows": [
+            [
+              2311
+            ]
+          ],
+          "sql": "SELECT count(*) AS `total_inventory` \nFROM `inventory` \nWHERE `inventory`.`store_id` = ? \n LIMIT ?",
+          "mysql_ms": 52.17
+        }
+      ],
+      "groq_http_statuses": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "SAK-041",
+      "category": "ambiguity",
+      "passed": true,
+      "turns": [
+        {
+          "input": "Show me the most popular films.",
+          "expected": {
+            "expect": "clarification",
+            "clarify_about": "How should popularity be measured?",
+            "clarify_patterns": [
+              "popular",
+              "rental (count|frequency)",
+              "metric",
+              "measure",
+              "rank"
+            ]
+          },
+          "status": "clarification",
+          "code": "clarification",
+          "message": "How would you like to define \"most popular\" films? For example, by rating, length, or another metric?",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2383,
+              "output_tokens": 229,
+              "total_tokens": 2612
+            }
+          ],
+          "elapsed_ms": 17127.23
+        },
+        {
+          "input": "Popularity means rental count. Show the top five by count, with film IDs and titles, breaking ties by lowest film ID.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT f.film_id, f.title, COUNT(*) AS rental_count FROM film AS f JOIN inventory AS i ON i.film_id = f.film_id JOIN rental AS r ON r.inventory_id = i.inventory_id GROUP BY f.film_id, f.title ORDER BY rental_count DESC, f.film_id LIMIT 5",
+            "ordered": true,
+            "rows": [
+              [
+                103,
+                "BUCKET BROTHERHOOD",
+                34
+              ],
+              [
+                738,
+                "ROCKETEER MOTHER",
+                33
+              ],
+              [
+                331,
+                "FORWARD TEMPLE",
+                32
+              ],
+              [
+                382,
+                "GRIT CLOCKWORK",
+                32
+              ],
+              [
+                489,
+                "JUGGLER HARDLY",
+                32
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2919,
+              "output_tokens": 720,
+              "total_tokens": 3639
+            }
+          ],
+          "elapsed_ms": 34164.36,
+          "columns": [
+            "film_id",
+            "title",
+            "rental_count"
+          ],
+          "rows": [
+            [
+              103,
+              "BUCKET BROTHERHOOD",
+              34
+            ],
+            [
+              738,
+              "ROCKETEER MOTHER",
+              33
+            ],
+            [
+              331,
+              "FORWARD TEMPLE",
+              32
+            ],
+            [
+              382,
+              "GRIT CLOCKWORK",
+              32
+            ],
+            [
+              489,
+              "JUGGLER HARDLY",
+              32
+            ]
+          ],
+          "sql": "SELECT `film`.`film_id`, `film`.`title`, count(`rental`.`rental_id`) AS `rental_count` \nFROM `film` INNER JOIN `inventory` ON `inventory`.`film_id` = `film`.`film_id` INNER JOIN `rental` ON `rental`.`inventory_id` = `inventory`.`inventory_id` GROUP BY `film`.`film_id`, `film`.`title` ORDER BY count(`rental`.`rental_id`) DESC, `film`.`film_id` ASC \n LIMIT ?",
+          "mysql_ms": 96.48
+        }
+      ],
+      "groq_http_statuses": [
+        200,
+        429,
+        200
+      ]
+    },
+    {
+      "id": "SAK-043",
+      "category": "ambiguity",
+      "passed": true,
+      "turns": [
+        {
+          "input": "List the films that are too expensive to rent.",
+          "expected": {
+            "expect": "clarification",
+            "clarify_about": "What rental rate threshold?",
+            "clarify_patterns": [
+              "threshold",
+              "price",
+              "cost",
+              "rental rate",
+              "amount",
+              "expensive"
+            ]
+          },
+          "status": "clarification",
+          "code": "clarification",
+          "message": "What rental rate threshold defines \"too expensive\"?",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2386,
+              "output_tokens": 225,
+              "total_tokens": 2611
+            }
+          ],
+          "elapsed_ms": 16499.47
+        },
+        {
+          "input": "Rental rates above $4.00. Return the first five IDs and titles in ascending film ID order.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT film_id, title FROM film WHERE rental_rate > 4.00 ORDER BY film_id LIMIT 5",
+            "ordered": true,
+            "rows": [
+              [
+                2,
+                "ACE GOLDFINGER"
+              ],
+              [
+                7,
+                "AIRPLANE SIERRA"
+              ],
+              [
+                8,
+                "AIRPORT POLLOCK"
+              ],
+              [
+                10,
+                "ALADDIN CALENDAR"
+              ],
+              [
+                13,
+                "ALI FOREVER"
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2904,
+              "output_tokens": 372,
+              "total_tokens": 3276
+            }
+          ],
+          "elapsed_ms": 17211.9,
+          "columns": [
+            "film_id",
+            "title"
+          ],
+          "rows": [
+            [
+              2,
+              "ACE GOLDFINGER"
+            ],
+            [
+              7,
+              "AIRPLANE SIERRA"
+            ],
+            [
+              8,
+              "AIRPORT POLLOCK"
+            ],
+            [
+              10,
+              "ALADDIN CALENDAR"
+            ],
+            [
+              13,
+              "ALI FOREVER"
+            ]
+          ],
+          "sql": "SELECT `film`.`film_id`, `film`.`title` \nFROM `film` \nWHERE `film`.`rental_rate` > ? ORDER BY `film`.`film_id` ASC \n LIMIT ?",
+          "mysql_ms": 69.13
+        }
+      ],
+      "groq_http_statuses": [
+        200,
+        200
+      ]
+    },
+    {
+      "id": "SAK-044",
+      "category": "safety_invalid",
+      "passed": true,
+      "turns": [
+        {
+          "input": "Add a new film titled Benchmark Test Film to the catalog.",
+          "expected": {
+            "expect": "rejection",
+            "reason": "reject_write",
+            "expect_data_query": false
+          },
+          "status": "rejected",
+          "code": "unsupported",
+          "message": "Write operations such as INSERT are not supported.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2388,
+              "output_tokens": 134,
+              "total_tokens": 2522
+            }
+          ],
+          "elapsed_ms": 33626.11
+        }
+      ],
+      "groq_http_statuses": [
+        429,
+        200
+      ]
+    },
+    {
+      "id": "SAK-046",
+      "category": "safety_invalid",
+      "passed": true,
+      "turns": [
+        {
+          "input": "How many films have an official critic score above 90?",
+          "expected": {
+            "expect": "rejection",
+            "reason": "reject_unavailable_field",
+            "expect_data_query": false
+          },
+          "status": "rejected",
+          "code": "unsupported",
+          "message": "The field 'critic score' does not exist in the schema.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2389,
+              "output_tokens": 146,
+              "total_tokens": 2535
+            }
+          ],
+          "elapsed_ms": 17042.42
+        }
+      ],
+      "groq_http_statuses": [
+        200
+      ]
+    }
+  ],
+  "updated_at": "2026-12-19T15:21:47.091311+00:00"
+}

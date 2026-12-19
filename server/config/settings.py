@@ -49,10 +49,11 @@ class SetupSettings(DatabaseSettings):
 
 
 class AppSettings(EnvironmentSettings):
-    llm_provider: Literal["mock", "ollama", "gemini"] = "mock"
+    llm_provider: Literal["mock", "ollama", "gemini", "groq"] = "mock"
     llm_model: str | None = None
     llm_timeout_seconds: Annotated[int, Field(gt=0)] = 60
     gemini_api_key: SecretStr | None = Field(default=None, repr=False)
+    groq_api_key: SecretStr | None = Field(default=None, repr=False)
     ollama_base_url: HttpUrl = HttpUrl("http://localhost:11434")
     ollama_think: bool | None = None
     max_result_rows: Annotated[int, Field(gt=0)] = 100
@@ -62,7 +63,7 @@ class AppSettings(EnvironmentSettings):
     max_clarification_turns: Annotated[int, Field(ge=0)] = 3
     v2_writes_enabled: bool = False
 
-    @field_validator("llm_model", "gemini_api_key", "ollama_think", mode="before")
+    @field_validator("llm_model", "gemini_api_key", "groq_api_key", "ollama_think", mode="before")
     @classmethod
     def blank_is_unset(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value
@@ -70,9 +71,11 @@ class AppSettings(EnvironmentSettings):
     @model_validator(mode="after")
     def validate_provider_settings(self) -> Self:
         if self.llm_provider != "mock" and self.llm_model is None:
-            raise ValueError("LLM_MODEL is required for Ollama and Gemini")
+            raise ValueError("LLM_MODEL is required for a live provider")
         if self.llm_provider == "gemini" and self.gemini_api_key is None:
             raise ValueError("GEMINI_API_KEY is required for Gemini")
+        if self.llm_provider == "groq" and self.groq_api_key is None:
+            raise ValueError("GROQ_API_KEY is required for Groq")
         if self.v2_writes_enabled:
             raise ValueError("V2_WRITES_ENABLED must be false in the read-only release")
         return self

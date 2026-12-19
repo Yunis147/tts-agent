@@ -29,6 +29,17 @@ def create_provider(
             think=settings.ollama_think,
         )
 
+    if settings.llm_provider == "groq":
+        from server.llm.groq import GroqProvider
+
+        if settings.groq_api_key is None:
+            raise ValueError("GROQ_API_KEY is required for Groq")
+        return GroqProvider(
+            model=settings.llm_model,
+            api_key=settings.groq_api_key,
+            timeout_seconds=settings.llm_timeout_seconds,
+        )
+
     from server.llm.gemini import GeminiProvider
 
     if settings.gemini_api_key is None:

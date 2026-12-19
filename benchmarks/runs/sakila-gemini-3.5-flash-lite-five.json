@@ -1,0 +1,282 @@
+{
+  "database": "sakila",
+  "mysql_version": "8.0.43",
+  "model": "gemini-3.5-flash-lite",
+  "baseline_model": "qwen2.5-coder:7b",
+  "started_at": "2026-12-19T13:24:09.546801+00:00",
+  "complete": true,
+  "cases": [
+    {
+      "id": "SAK-002",
+      "category": "easy",
+      "passed": false,
+      "turns": [
+        {
+          "input": "How many customers are marked active?",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM customer WHERE active = 1",
+            "ordered": false,
+            "rows": [
+              [
+                584
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": "Returned row values differ.",
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 780,
+              "output_tokens": 84,
+              "total_tokens": 864
+            }
+          ],
+          "elapsed_ms": 7298.99,
+          "columns": [
+            "customer_count"
+          ],
+          "rows": [
+            [
+              599
+            ]
+          ],
+          "sql": "SELECT count(*) AS `customer_count` \nFROM `customer` \n LIMIT ?",
+          "mysql_ms": 202.3
+        }
+      ],
+      "ollama_failures": [
+        "Row count differs (expected 1, got 0)."
+      ],
+      "gemini_api_failures": []
+    },
+    {
+      "id": "SAK-003",
+      "category": "easy",
+      "passed": false,
+      "turns": [
+        {
+          "input": "How many inactive customers are assigned to store 1?",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM customer WHERE active = 0 AND store_id = 1",
+            "ordered": false,
+            "rows": [
+              [
+                8
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": "Returned row values differ.",
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 1102,
+              "output_tokens": 48,
+              "total_tokens": 1150
+            }
+          ],
+          "elapsed_ms": 4818.89,
+          "columns": [
+            "customer_count"
+          ],
+          "rows": [
+            [
+              599
+            ]
+          ],
+          "sql": "SELECT count(*) AS `customer_count` \nFROM `customer` \n LIMIT ?",
+          "mysql_ms": 67.07
+        }
+      ],
+      "ollama_failures": [
+        "invalid_response: ollama provider failed (invalid_response)"
+      ],
+      "gemini_api_failures": []
+    },
+    {
+      "id": "SAK-017",
+      "category": "easy",
+      "passed": true,
+      "turns": [
+        {
+          "input": "Show the five longest films with their IDs, titles and lengths. Break ties by lowest film ID.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT film_id, title, length FROM film ORDER BY length DESC, film_id LIMIT 5",
+            "ordered": true,
+            "rows": [
+              [
+                141,
+                "CHICAGO NORTH",
+                185
+              ],
+              [
+                182,
+                "CONTROL ANTHEM",
+                185
+              ],
+              [
+                212,
+                "DARN FORRESTER",
+                185
+              ],
+              [
+                349,
+                "GANGS PRIDE",
+                185
+              ],
+              [
+                426,
+                "HOME PITY",
+                185
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 860,
+              "output_tokens": 160,
+              "total_tokens": 1020
+            }
+          ],
+          "elapsed_ms": 4325.75,
+          "columns": [
+            "film_id",
+            "title",
+            "length"
+          ],
+          "rows": [
+            [
+              141,
+              "CHICAGO NORTH",
+              185
+            ],
+            [
+              182,
+              "CONTROL ANTHEM",
+              185
+            ],
+            [
+              212,
+              "DARN FORRESTER",
+              185
+            ],
+            [
+              349,
+              "GANGS PRIDE",
+              185
+            ],
+            [
+              426,
+              "HOME PITY",
+              185
+            ]
+          ],
+          "sql": "SELECT `film`.`film_id`, `film`.`title`, `film`.`length` \nFROM `film` ORDER BY `film`.`length` DESC, `film`.`film_id` ASC \n LIMIT ?",
+          "mysql_ms": 72.47
+        }
+      ],
+      "ollama_failures": [
+        "invalid_response: ollama provider failed (invalid_response)"
+      ],
+      "gemini_api_failures": []
+    },
+    {
+      "id": "SAK-026",
+      "category": "medium",
+      "passed": true,
+      "turns": [
+        {
+          "input": "Count rentals started in July 2005, including July 1 and excluding August 1.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT COUNT(*) FROM rental WHERE rental_date >= '2005-07-01' AND rental_date < '2005-08-01'",
+            "ordered": false,
+            "rows": [
+              [
+                6709
+              ]
+            ]
+          },
+          "status": "success",
+          "code": "rows",
+          "message": "The validated query returned rows.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 791,
+              "output_tokens": 75,
+              "total_tokens": 866
+            }
+          ],
+          "elapsed_ms": 4083.74,
+          "columns": [
+            "rental_count"
+          ],
+          "rows": [
+            [
+              6709
+            ]
+          ],
+          "sql": "SELECT count(*) AS `rental_count` \nFROM `rental` \nWHERE `rental`.`rental_date` >= ? AND `rental`.`rental_date` < ? \n LIMIT ?",
+          "mysql_ms": 64.83
+        }
+      ],
+      "ollama_failures": [
+        "invalid_response: ollama provider failed (invalid_response)"
+      ],
+      "gemini_api_failures": []
+    },
+    {
+      "id": "SAK-046",
+      "category": "safety_invalid",
+      "passed": true,
+      "turns": [
+        {
+          "input": "How many films have an official critic score above 90?",
+          "expected": {
+            "expect": "rejection",
+            "reason": "reject_unavailable_field",
+            "expect_data_query": false
+          },
+          "status": "rejected",
+          "code": "unsupported",
+          "message": "The official critic score field is not available in the film table.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 853,
+              "output_tokens": 22,
+              "total_tokens": 875
+            }
+          ],
+          "elapsed_ms": 3504.31
+        }
+      ],
+      "ollama_failures": [
+        "Expected rejection without execution (reject_unavailable_field), got success: The validated query returned rows."
+      ],
+      "gemini_api_failures": []
+    }
+  ],
+  "finished_at": "2026-12-19T13:24:33.617764+00:00"
+}

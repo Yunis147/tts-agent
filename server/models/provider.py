@@ -4,7 +4,7 @@ from pydantic import Field
 
 from server.models.intent import Contract, IntentResponse, NonBlank
 
-ProviderName = Literal["mock", "gemini", "ollama"]
+ProviderName = Literal["mock", "gemini", "ollama", "groq"]
 TokenCount = Annotated[int, Field(ge=0)]
 ErrorCode = Literal[
     "authentication",
