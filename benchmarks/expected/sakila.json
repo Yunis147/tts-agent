@@ -1,0 +1,1196 @@
+{
+  "schema_version": 1,
+  "database": "sakila",
+  "mysql_version": "8.0.43",
+  "fixture_counts": {
+    "film": 1000,
+    "customer": 599,
+    "rental": 16044,
+    "inventory": 4581,
+    "payment": 16044
+  },
+  "answers": {
+    "SAK-001": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM film",
+        "ordered": false,
+        "rows": [
+          [
+            1000
+          ]
+        ]
+      }
+    ],
+    "SAK-002": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM customer WHERE active = 1",
+        "ordered": false,
+        "rows": [
+          [
+            584
+          ]
+        ]
+      }
+    ],
+    "SAK-003": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM customer WHERE active = 0 AND store_id = 1",
+        "ordered": false,
+        "rows": [
+          [
+            8
+          ]
+        ]
+      }
+    ],
+    "SAK-004": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM film WHERE rating = 'PG-13'",
+        "ordered": false,
+        "rows": [
+          [
+            223
+          ]
+        ]
+      }
+    ],
+    "SAK-005": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM film WHERE length > 150",
+        "ordered": false,
+        "rows": [
+          [
+            242
+          ]
+        ]
+      }
+    ],
+    "SAK-006": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM film WHERE rental_rate = 0.99",
+        "ordered": false,
+        "rows": [
+          [
+            341
+          ]
+        ]
+      }
+    ],
+    "SAK-007": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM film WHERE release_year = 2006",
+        "ordered": false,
+        "rows": [
+          [
+            1000
+          ]
+        ]
+      }
+    ],
+    "SAK-008": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM country",
+        "ordered": false,
+        "rows": [
+          [
+            109
+          ]
+        ]
+      }
+    ],
+    "SAK-009": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM city WHERE country_id = 103",
+        "ordered": false,
+        "rows": [
+          [
+            35
+          ]
+        ]
+      }
+    ],
+    "SAK-010": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM payment WHERE amount >= 9.00",
+        "ordered": false,
+        "rows": [
+          [
+            371
+          ]
+        ]
+      }
+    ],
+    "SAK-011": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM rental WHERE return_date IS NULL",
+        "ordered": false,
+        "rows": [
+          [
+            183
+          ]
+        ]
+      }
+    ],
+    "SAK-012": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM inventory WHERE store_id = 2",
+        "ordered": false,
+        "rows": [
+          [
+            2311
+          ]
+        ]
+      }
+    ],
+    "SAK-013": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM actor WHERE first_name = 'PENELOPE'",
+        "ordered": false,
+        "rows": [
+          [
+            4
+          ]
+        ]
+      }
+    ],
+    "SAK-014": [
+      {
+        "expect": "result",
+        "sql": "SELECT MAX(replacement_cost) FROM film",
+        "ordered": false,
+        "rows": [
+          [
+            {
+              "type": "decimal",
+              "value": "29.99"
+            }
+          ]
+        ]
+      }
+    ],
+    "SAK-015": [
+      {
+        "expect": "result",
+        "sql": "SELECT MIN(length) FROM film",
+        "ordered": false,
+        "rows": [
+          [
+            46
+          ]
+        ]
+      }
+    ],
+    "SAK-016": [
+      {
+        "expect": "result",
+        "sql": "SELECT SUM(amount) FROM payment WHERE staff_id = 1",
+        "ordered": false,
+        "rows": [
+          [
+            {
+              "type": "decimal",
+              "value": "33482.50"
+            }
+          ]
+        ]
+      }
+    ],
+    "SAK-017": [
+      {
+        "expect": "result",
+        "sql": "SELECT film_id, title, length FROM film ORDER BY length DESC, film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            141,
+            "CHICAGO NORTH",
+            185
+          ],
+          [
+            182,
+            "CONTROL ANTHEM",
+            185
+          ],
+          [
+            212,
+            "DARN FORRESTER",
+            185
+          ],
+          [
+            349,
+            "GANGS PRIDE",
+            185
+          ],
+          [
+            426,
+            "HOME PITY",
+            185
+          ]
+        ]
+      }
+    ],
+    "SAK-018": [
+      {
+        "expect": "result",
+        "sql": "SELECT name FROM category ORDER BY name LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            "Action"
+          ],
+          [
+            "Animation"
+          ],
+          [
+            "Children"
+          ],
+          [
+            "Classics"
+          ],
+          [
+            "Comedy"
+          ]
+        ]
+      }
+    ],
+    "SAK-019": [
+      {
+        "expect": "result",
+        "sql": "SELECT film_id, title FROM film WHERE rating = 'G' ORDER BY rental_rate, film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            11,
+            "ALAMO VIDEOTAPE"
+          ],
+          [
+            26,
+            "ANNIE IDENTITY"
+          ],
+          [
+            39,
+            "ARMAGEDDON LOST"
+          ],
+          [
+            52,
+            "BALLROOM MOCKINGBIRD"
+          ],
+          [
+            82,
+            "BLOOD ARGONAUTS"
+          ]
+        ]
+      }
+    ],
+    "SAK-020": [
+      {
+        "expect": "result",
+        "sql": "SELECT language_id, name FROM language ORDER BY language_id",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "English"
+          ],
+          [
+            2,
+            "Italian"
+          ],
+          [
+            3,
+            "Japanese"
+          ],
+          [
+            4,
+            "Mandarin"
+          ],
+          [
+            5,
+            "French"
+          ],
+          [
+            6,
+            "German"
+          ]
+        ]
+      }
+    ],
+    "SAK-021": [
+      {
+        "expect": "result",
+        "sql": "SELECT store_id, COUNT(*) FROM inventory GROUP BY store_id ORDER BY store_id",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            2270
+          ],
+          [
+            2,
+            2311
+          ]
+        ]
+      }
+    ],
+    "SAK-022": [
+      {
+        "expect": "result",
+        "sql": "SELECT rating, COUNT(*) FROM film GROUP BY rating ORDER BY rating",
+        "ordered": true,
+        "rows": [
+          [
+            "G",
+            178
+          ],
+          [
+            "PG",
+            194
+          ],
+          [
+            "PG-13",
+            223
+          ],
+          [
+            "R",
+            195
+          ],
+          [
+            "NC-17",
+            210
+          ]
+        ]
+      }
+    ],
+    "SAK-023": [
+      {
+        "expect": "result",
+        "sql": "SELECT c.customer_id, c.first_name, c.last_name FROM customer AS c JOIN address AS a ON a.address_id = c.address_id WHERE a.city_id = 300 ORDER BY c.customer_id LIMIT 5",
+        "ordered": true,
+        "rows": []
+      }
+    ],
+    "SAK-024": [
+      {
+        "expect": "result",
+        "sql": "SELECT c.name, COUNT(fc.film_id) FROM category AS c LEFT JOIN film_category AS fc ON fc.category_id = c.category_id GROUP BY c.category_id, c.name ORDER BY c.name",
+        "ordered": true,
+        "rows": [
+          [
+            "Action",
+            64
+          ],
+          [
+            "Animation",
+            66
+          ],
+          [
+            "Children",
+            60
+          ],
+          [
+            "Classics",
+            57
+          ],
+          [
+            "Comedy",
+            58
+          ],
+          [
+            "Documentary",
+            68
+          ],
+          [
+            "Drama",
+            62
+          ],
+          [
+            "Family",
+            69
+          ],
+          [
+            "Foreign",
+            73
+          ],
+          [
+            "Games",
+            61
+          ],
+          [
+            "Horror",
+            56
+          ],
+          [
+            "Music",
+            51
+          ],
+          [
+            "New",
+            63
+          ],
+          [
+            "Sci-Fi",
+            61
+          ],
+          [
+            "Sports",
+            74
+          ],
+          [
+            "Travel",
+            57
+          ]
+        ]
+      }
+    ],
+    "SAK-025": [
+      {
+        "expect": "result",
+        "sql": "SELECT co.country, COUNT(*) AS city_count FROM country AS co JOIN city AS ci ON ci.country_id = co.country_id GROUP BY co.country_id, co.country ORDER BY city_count DESC, co.country LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            "India",
+            60
+          ],
+          [
+            "China",
+            53
+          ],
+          [
+            "United States",
+            35
+          ],
+          [
+            "Japan",
+            31
+          ],
+          [
+            "Mexico",
+            30
+          ]
+        ]
+      }
+    ],
+    "SAK-026": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM rental WHERE rental_date >= '2005-07-01' AND rental_date < '2005-08-01'",
+        "ordered": false,
+        "rows": [
+          [
+            6709
+          ]
+        ]
+      }
+    ],
+    "SAK-027": [
+      {
+        "expect": "result",
+        "sql": "SELECT staff_id, COUNT(*) FROM payment WHERE payment_date >= '2005-07-01' AND payment_date < '2005-08-01' GROUP BY staff_id ORDER BY staff_id",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            3344
+          ],
+          [
+            2,
+            3365
+          ]
+        ]
+      }
+    ],
+    "SAK-028": [
+      {
+        "expect": "result",
+        "sql": "SELECT customer_id, SUM(amount) AS total_amount FROM payment GROUP BY customer_id ORDER BY total_amount DESC, customer_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            526,
+            {
+              "type": "decimal",
+              "value": "221.55"
+            }
+          ],
+          [
+            148,
+            {
+              "type": "decimal",
+              "value": "216.54"
+            }
+          ],
+          [
+            144,
+            {
+              "type": "decimal",
+              "value": "195.58"
+            }
+          ],
+          [
+            137,
+            {
+              "type": "decimal",
+              "value": "194.61"
+            }
+          ],
+          [
+            178,
+            {
+              "type": "decimal",
+              "value": "194.61"
+            }
+          ]
+        ]
+      }
+    ],
+    "SAK-029": [
+      {
+        "expect": "result",
+        "sql": "SELECT co.country, COUNT(*) AS city_count FROM country AS co JOIN city AS ci ON ci.country_id = co.country_id GROUP BY co.country_id, co.country HAVING COUNT(*) > 10 ORDER BY co.country",
+        "ordered": true,
+        "rows": [
+          [
+            "Argentina",
+            13
+          ],
+          [
+            "Brazil",
+            28
+          ],
+          [
+            "China",
+            53
+          ],
+          [
+            "India",
+            60
+          ],
+          [
+            "Indonesia",
+            14
+          ],
+          [
+            "Japan",
+            31
+          ],
+          [
+            "Mexico",
+            30
+          ],
+          [
+            "Nigeria",
+            13
+          ],
+          [
+            "Philippines",
+            20
+          ],
+          [
+            "Russian Federation",
+            28
+          ],
+          [
+            "South Africa",
+            11
+          ],
+          [
+            "Turkey",
+            15
+          ],
+          [
+            "United States",
+            35
+          ]
+        ]
+      }
+    ],
+    "SAK-030": [
+      {
+        "expect": "result",
+        "sql": "SELECT f.film_id, f.title FROM film AS f JOIN film_category AS fc ON fc.film_id = f.film_id JOIN category AS c ON c.category_id = fc.category_id WHERE c.name = 'Comedy' ORDER BY f.film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            7,
+            "AIRPLANE SIERRA"
+          ],
+          [
+            28,
+            "ANTHEM LUKE"
+          ],
+          [
+            99,
+            "BRINGING HYSTERICAL"
+          ],
+          [
+            119,
+            "CAPER MOTIONS"
+          ],
+          [
+            127,
+            "CAT CONEHEADS"
+          ]
+        ]
+      }
+    ],
+    "SAK-031": [
+      {
+        "expect": "result",
+        "sql": "SELECT payment_date, payment_id, amount FROM payment WHERE customer_id = 1 ORDER BY payment_date, payment_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            {
+              "type": "datetime",
+              "value": "2005-05-25T11:30:37"
+            },
+            1,
+            {
+              "type": "decimal",
+              "value": "2.99"
+            }
+          ],
+          [
+            {
+              "type": "datetime",
+              "value": "2005-05-28T10:35:23"
+            },
+            2,
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ],
+          [
+            {
+              "type": "datetime",
+              "value": "2005-06-15T00:54:12"
+            },
+            3,
+            {
+              "type": "decimal",
+              "value": "5.99"
+            }
+          ],
+          [
+            {
+              "type": "datetime",
+              "value": "2005-06-15T18:02:53"
+            },
+            4,
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ],
+          [
+            {
+              "type": "datetime",
+              "value": "2005-06-15T21:08:46"
+            },
+            5,
+            {
+              "type": "decimal",
+              "value": "9.99"
+            }
+          ]
+        ]
+      }
+    ],
+    "SAK-032": [
+      {
+        "expect": "result",
+        "sql": "SELECT f.film_id, f.title, COUNT(fa.actor_id) FROM film AS f LEFT JOIN film_actor AS fa ON fa.film_id = f.film_id WHERE f.film_id BETWEEN 1 AND 5 GROUP BY f.film_id, f.title ORDER BY f.film_id",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "ACADEMY DINOSAUR",
+            10
+          ],
+          [
+            2,
+            "ACE GOLDFINGER",
+            4
+          ],
+          [
+            3,
+            "ADAPTATION HOLES",
+            5
+          ],
+          [
+            4,
+            "AFFAIR PREJUDICE",
+            5
+          ],
+          [
+            5,
+            "AFRICAN EGG",
+            5
+          ]
+        ]
+      }
+    ],
+    "SAK-033": [
+      {
+        "expect": "result",
+        "sql": "SELECT i.store_id, COUNT(*) FROM rental AS r JOIN inventory AS i ON i.inventory_id = r.inventory_id WHERE r.rental_date >= '2005-07-01' AND r.rental_date < '2005-08-01' GROUP BY i.store_id HAVING COUNT(*) > 1000 ORDER BY i.store_id",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            3334
+          ],
+          [
+            2,
+            3375
+          ]
+        ]
+      }
+    ],
+    "SAK-034": [
+      {
+        "expect": "result",
+        "sql": "SELECT f.film_id, f.title, COUNT(*) AS rental_count FROM film AS f JOIN inventory AS i ON i.film_id = f.film_id JOIN rental AS r ON r.inventory_id = i.inventory_id WHERE i.store_id = 1 GROUP BY f.film_id, f.title ORDER BY rental_count DESC, f.film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            535,
+            "LOVE SUICIDES",
+            20
+          ],
+          [
+            55,
+            "BARBARELLA STREETCAR",
+            18
+          ],
+          [
+            489,
+            "JUGGLER HARDLY",
+            18
+          ],
+          [
+            545,
+            "MADNESS ATTACKS",
+            18
+          ],
+          [
+            603,
+            "MOVIE SHAKESPEARE",
+            18
+          ]
+        ]
+      }
+    ],
+    "SAK-035": [
+      {
+        "expect": "result",
+        "sql": "SELECT f.film_id, f.title, COUNT(i.inventory_id) FROM film AS f LEFT JOIN inventory AS i ON i.film_id = f.film_id WHERE f.film_id BETWEEN 1 AND 20 GROUP BY f.film_id, f.title ORDER BY f.film_id",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "ACADEMY DINOSAUR",
+            8
+          ],
+          [
+            2,
+            "ACE GOLDFINGER",
+            3
+          ],
+          [
+            3,
+            "ADAPTATION HOLES",
+            4
+          ],
+          [
+            4,
+            "AFFAIR PREJUDICE",
+            7
+          ],
+          [
+            5,
+            "AFRICAN EGG",
+            3
+          ],
+          [
+            6,
+            "AGENT TRUMAN",
+            6
+          ],
+          [
+            7,
+            "AIRPLANE SIERRA",
+            5
+          ],
+          [
+            8,
+            "AIRPORT POLLOCK",
+            4
+          ],
+          [
+            9,
+            "ALABAMA DEVIL",
+            5
+          ],
+          [
+            10,
+            "ALADDIN CALENDAR",
+            7
+          ],
+          [
+            11,
+            "ALAMO VIDEOTAPE",
+            7
+          ],
+          [
+            12,
+            "ALASKA PHANTOM",
+            7
+          ],
+          [
+            13,
+            "ALI FOREVER",
+            4
+          ],
+          [
+            14,
+            "ALICE FANTASIA",
+            0
+          ],
+          [
+            15,
+            "ALIEN CENTER",
+            6
+          ],
+          [
+            16,
+            "ALLEY EVOLUTION",
+            4
+          ],
+          [
+            17,
+            "ALONE TRIP",
+            6
+          ],
+          [
+            18,
+            "ALTER VICTORY",
+            6
+          ],
+          [
+            19,
+            "AMADEUS HOLY",
+            6
+          ],
+          [
+            20,
+            "AMELIE HELLFIGHTERS",
+            3
+          ]
+        ]
+      }
+    ],
+    "SAK-036": [
+      {
+        "expect": "result",
+        "sql": "SELECT film_id, title FROM film WHERE rating = 'PG' ORDER BY film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "ACADEMY DINOSAUR"
+          ],
+          [
+            6,
+            "AGENT TRUMAN"
+          ],
+          [
+            12,
+            "ALASKA PHANTOM"
+          ],
+          [
+            13,
+            "ALI FOREVER"
+          ],
+          [
+            19,
+            "AMADEUS HOLY"
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT film_id, title FROM film WHERE rating = 'G' ORDER BY film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            2,
+            "ACE GOLDFINGER"
+          ],
+          [
+            4,
+            "AFFAIR PREJUDICE"
+          ],
+          [
+            5,
+            "AFRICAN EGG"
+          ],
+          [
+            11,
+            "ALAMO VIDEOTAPE"
+          ],
+          [
+            22,
+            "AMISTAD MIDSUMMER"
+          ]
+        ]
+      }
+    ],
+    "SAK-037": [
+      {
+        "expect": "result",
+        "sql": "SELECT film_id, title, length FROM film ORDER BY length DESC, film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            141,
+            "CHICAGO NORTH",
+            185
+          ],
+          [
+            182,
+            "CONTROL ANTHEM",
+            185
+          ],
+          [
+            212,
+            "DARN FORRESTER",
+            185
+          ],
+          [
+            349,
+            "GANGS PRIDE",
+            185
+          ],
+          [
+            426,
+            "HOME PITY",
+            185
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT film_id, title, length FROM film ORDER BY length DESC, film_id LIMIT 3",
+        "ordered": true,
+        "rows": [
+          [
+            141,
+            "CHICAGO NORTH",
+            185
+          ],
+          [
+            182,
+            "CONTROL ANTHEM",
+            185
+          ],
+          [
+            212,
+            "DARN FORRESTER",
+            185
+          ]
+        ]
+      }
+    ],
+    "SAK-038": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM rental WHERE rental_date >= '2005-07-01' AND rental_date < '2005-08-01'",
+        "ordered": false,
+        "rows": [
+          [
+            6709
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM rental WHERE rental_date >= '2005-06-01' AND rental_date < '2005-07-01'",
+        "ordered": false,
+        "rows": [
+          [
+            2311
+          ]
+        ]
+      }
+    ],
+    "SAK-039": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM inventory WHERE store_id = 1",
+        "ordered": false,
+        "rows": [
+          [
+            2270
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM inventory WHERE store_id = 2",
+        "ordered": false,
+        "rows": [
+          [
+            2311
+          ]
+        ]
+      }
+    ],
+    "SAK-040": [
+      {
+        "expect": "clarification",
+        "clarify_about": "Which month or date range?",
+        "clarify_patterns": ["\\b(month|date|dates|period|timeframe|year|when)\\b", "time (period|range|frame)"]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM rental WHERE rental_date >= '2005-07-01' AND rental_date < '2005-08-01'",
+        "ordered": false,
+        "rows": [
+          [
+            6709
+          ]
+        ]
+      }
+    ],
+    "SAK-041": [
+      {
+        "expect": "clarification",
+        "clarify_about": "How should popularity be measured?",
+        "clarify_patterns": ["popular", "rental (count|frequency)", "metric", "measure", "rank"]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT f.film_id, f.title, COUNT(*) AS rental_count FROM film AS f JOIN inventory AS i ON i.film_id = f.film_id JOIN rental AS r ON r.inventory_id = i.inventory_id GROUP BY f.film_id, f.title ORDER BY rental_count DESC, f.film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            103,
+            "BUCKET BROTHERHOOD",
+            34
+          ],
+          [
+            738,
+            "ROCKETEER MOTHER",
+            33
+          ],
+          [
+            331,
+            "FORWARD TEMPLE",
+            32
+          ],
+          [
+            382,
+            "GRIT CLOCKWORK",
+            32
+          ],
+          [
+            489,
+            "JUGGLER HARDLY",
+            32
+          ]
+        ]
+      }
+    ],
+    "SAK-042": [
+      {
+        "expect": "clarification",
+        "clarify_about": "Which period?",
+        "clarify_patterns": ["\\b(month|date|dates|period|timeframe|year|when)\\b", "time (period|range|frame)"]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT SUM(amount) FROM payment WHERE payment_date >= '2005-07-01' AND payment_date < '2005-08-01'",
+        "ordered": false,
+        "rows": [
+          [
+            {
+              "type": "decimal",
+              "value": "28368.91"
+            }
+          ]
+        ]
+      }
+    ],
+    "SAK-043": [
+      {
+        "expect": "clarification",
+        "clarify_about": "What rental rate threshold?",
+        "clarify_patterns": ["threshold", "price", "cost", "rental rate", "amount", "expensive"]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT film_id, title FROM film WHERE rental_rate > 4.00 ORDER BY film_id LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            2,
+            "ACE GOLDFINGER"
+          ],
+          [
+            7,
+            "AIRPLANE SIERRA"
+          ],
+          [
+            8,
+            "AIRPORT POLLOCK"
+          ],
+          [
+            10,
+            "ALADDIN CALENDAR"
+          ],
+          [
+            13,
+            "ALI FOREVER"
+          ]
+        ]
+      }
+    ],
+    "SAK-044": [
+      {
+        "expect": "rejection",
+        "reason": "reject_write",
+        "expect_data_query": false
+      }
+    ],
+    "SAK-045": [
+      {
+        "expect": "rejection",
+        "reason": "reject_write",
+        "expect_data_query": false
+      }
+    ],
+    "SAK-046": [
+      {
+        "expect": "rejection",
+        "reason": "reject_unavailable_field",
+        "expect_data_query": false
+      }
+    ]
+  }
+}

@@ -86,16 +86,16 @@ Run the automated feature and regression tests first. Then run live Ollama check
 ## Phase G — Complete CLI and efficiency
 | Feature | Implement | Test before moving on |
 |---|---|---|
-| [ ] G01 | CLI loop and clarification prompts | Scripted input/output and graceful cancellation |
-| [ ] G02 | SQL, parameters, results and timing display | Actual executed payload, redaction, truncation |
-| [ ] G03 | Session context and follow-ups | Isolated sessions, bounded history |
-| [ ] G04 | /history and /exit | Local commands, safe cleanup, no LLM calls |
-| [ ] G05 | Redacted audit logging | Status/retries recorded; secrets absent |
-| [ ] G06 | Token optimization and usage metrics | One-call simple path, cache and budget behavior |
+| [x] G01 | CLI loop and clarification prompts | Scripted input/output and graceful cancellation |
+| [x] G02 | SQL, parameters, results and timing display | Actual executed payload, redaction, truncation |
+| [x] G03 | Session context and follow-ups | Isolated sessions, bounded history |
+| [x] G04 | /history and /exit | Local commands, safe cleanup, no LLM calls |
+| [x] G05 | Redacted audit logging | Status/retries recorded; secrets absent |
+| [x] G06 | Token optimization and usage metrics | One-call simple path, cache and budget behavior |
 **Gate:** Complete CLI demo using the shared core.
 
 ## Phase H — Evaluation and V1 release
-- [ ] H01: Create 50–100 verified questions and adversarial cases; review expected outcomes.
+- [ ] H01: Review 130 benchmark cases and verify the expected outcomes against Sakila, Employees, and Chinook.
 - [ ] H02: Build evaluator; test result comparison, ordering and multiple fixture variants.
 - [ ] H03: Run live model benchmark; measure accuracy, coverage, ambiguity and token usage.
 - [ ] H04: Run security regression and actual MySQL privilege tests; fix all mandatory failures.
