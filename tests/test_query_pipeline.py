@@ -74,6 +74,8 @@ def test_valid_plan_executes_once_and_empty_rows_are_success(rows, code):
     assert (result.model_calls, result.corrections) == (1, 0)
     assert result.execution.rows == rows
     assert len(executor.payloads) == 1
+    assert set(dict(result.stage_ms)) == {"schema_retrieval", "model", "sql_compilation", "sql_validation", "mysql_execution"}
+    assert all(ms >= 0 for _, ms in result.stage_ms)
 
 
 def test_grouping_correction_rebuilds_and_revalidates_before_first_execution():
@@ -136,6 +138,7 @@ def test_initial_provider_failure_never_executes(code):
     result = pipeline(provider, executor).submit("How many customers?")
     assert (result.status, result.code, result.model_calls) == ("failed", code, 1)
     assert not executor.payloads
+    assert set(dict(result.stage_ms)) == {"schema_retrieval", "model"}
 
 
 def test_repeated_recovery_candidate_is_not_executed_again():

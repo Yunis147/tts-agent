@@ -53,6 +53,7 @@ def _audit(path: Path, result: PipelineResult, model: str) -> None:
         "actions": [event.action for event in result.events],
         "rows": len(execution.rows) if execution else None,
         "elapsed_ms": round(execution.elapsed_ms, 1) if execution else None,
+        "stage_ms": dict(result.stage_ms),
         "limit_reached": execution.limit_reached if execution else None,
         **_usage_summary(result),
     }

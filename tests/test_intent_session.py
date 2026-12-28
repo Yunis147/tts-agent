@@ -77,6 +77,25 @@ def test_vague_date_clarification_precedes_provider_and_merges_reply():
     assert context["calendar"]["ranges_start_inclusive_end_exclusive"]["last month"] == ["2026-11-01", "2026-12-01"]
 
 
+def test_unspecified_comparison_period_asks_for_dates_before_calling_provider():
+    payment = Table("payment", (Column("amount", "decimal", False), Column("payment_date", "date", False)))
+    fixture = SchemaSnapshot((*_SCHEMA.tables, payment), _SCHEMA.relationships)
+    plan = planned(
+        operation="select", entities={"base": "payment"},
+        metrics=[{"alias": "total", "function": "sum", "field": "payment.amount"}],
+        date_ranges=[{"field": "payment.payment_date", "start_inclusive": "2026-11-01", "end_exclusive": "2026-12-01"}],
+    )
+    provider = RecordingProvider([plan])
+    workflow = session(provider, cache=SchemaCache(lambda: fixture))
+    question = "What was the total in the payment table during the period I'm comparing?"
+    reply = workflow.submit(question).intent
+    assert reply.status == "clarification" and "date range" in reply.message
+    assert not provider.requests
+    assert workflow.submit("November 2026").intent == plan
+    assert provider.requests[0].question == question
+    assert provider.requests[0].clarifications[0].answer == "November 2026"
+
+
 def test_pending_question_keeps_date_anchor_across_midnight():
     dates = iter([date(2026, 12, 31), date(2027, 1, 1)])
     workflow = IntentSession(RecordingProvider([_NOVEMBER]), SchemaCache(lambda: _SCHEMA), clock=lambda: next(dates))

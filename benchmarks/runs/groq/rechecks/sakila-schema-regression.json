@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "database": "sakila",
+  "model": "openai/gpt-oss-120b",
+  "mysql_version": "8.0.43",
+  "comparison_baseline": "groq/sakila-groq-gpt-oss-120b.json",
+  "selected_ids": [
+    "SAK-035",
+    "SAK-042",
+    "SAK-046"
+  ],
+  "baseline_first_passes": 1,
+  "baseline_performance": {
+    "median_case_ms": 15511.14,
+    "reported_tokens": 7653,
+    "tokens_per_case": 2551.0,
+    "calls_reporting_tokens": 3,
+    "model_calls": 3,
+    "median_stage_ms_when_reached": {}
+  },
+  "complete": true,
+  "cases": [
+    {
+      "id": "SAK-035",
+      "category": "hard",
+      "passed": false,
+      "turns": [
+        {
+          "input": "For film IDs 1 through 20, show each film's ID, title and physical copy count, including films with zero copies. Sort by film ID.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT f.film_id, f.title, COUNT(i.inventory_id) FROM film AS f LEFT JOIN inventory AS i ON i.film_id = f.film_id WHERE f.film_id BETWEEN 1 AND 20 GROUP BY f.film_id, f.title ORDER BY f.film_id",
+            "ordered": true,
+            "rows": [
+              [
+                1,
+                "ACADEMY DINOSAUR",
+                8
+              ],
+              [
+                2,
+                "ACE GOLDFINGER",
+                3
+              ],
+              [
+                3,
+                "ADAPTATION HOLES",
+                4
+              ],
+              [
+                4,
+                "AFFAIR PREJUDICE",
+                7
+              ],
+              [
+                5,
+                "AFRICAN EGG",
+                3
+              ],
+              [
+                6,
+                "AGENT TRUMAN",
+                6
+              ],
+              [
+                7,
+                "AIRPLANE SIERRA",
+                5
+              ],
+              [
+                8,
+                "AIRPORT POLLOCK",
+                4
+              ],
+              [
+                9,
+                "ALABAMA DEVIL",
+                5
+              ],
+              [
+                10,
+                "ALADDIN CALENDAR",
+                7
+              ],
+              [
+                11,
+                "ALAMO VIDEOTAPE",
+                7
+              ],
+              [
+                12,
+                "ALASKA PHANTOM",
+                7
+              ],
+              [
+                13,
+                "ALI FOREVER",
+                4
+              ],
+              [
+                14,
+                "ALICE FANTASIA",
+                0
+              ],
+              [
+                15,
+                "ALIEN CENTER",
+                6
+              ],
+              [
+                16,
+                "ALLEY EVOLUTION",
+                4
+              ],
+              [
+                17,
+                "ALONE TRIP",
+                6
+              ],
+              [
+                18,
+                "ALTER VICTORY",
+                6
+              ],
+              [
+                19,
+                "AMADEUS HOLY",
+                6
+              ],
+              [
+                20,
+                "AMELIE HELLFIGHTERS",
+                3
+              ]
+            ]
+          },
+          "status": "rejected",
+          "code": "unsupported",
+          "message": "Physical copy count requires a related copies table which is not present in the schema.",
+          "failure": "Expected a result, got rejected: Physical copy count requires a related copies table which is not present in the schema.",
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2408,
+              "output_tokens": 210,
+              "total_tokens": 2618
+            }
+          ],
+          "elapsed_ms": 836.15,
+          "stage_ms": {
+            "schema_retrieval": 39.78,
+            "model": 794.43
+          }
+        }
+      ],
+      "groq_http_statuses": [
+        200
+      ],
+      "trace": [
+        {
+          "stage": "groq_intent",
+          "intent": {
+            "status": "unsupported",
+            "message": "Physical copy count requires a related copies table which is not present in the schema."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SAK-042",
+      "category": "ambiguity",
+      "passed": false,
+      "turns": [
+        {
+          "input": "How much did customers pay during the period I'm comparing?",
+          "expected": {
+            "expect": "clarification",
+            "clarify_about": "Which period?",
+            "clarify_patterns": [
+              "\\b(month|date|dates|period|timeframe|year|when)\\b",
+              "time (period|range|frame)"
+            ]
+          },
+          "status": "clarification",
+          "code": "clarification",
+          "message": "Which date range should I use? Please specify the dates or month.",
+          "failure": null,
+          "model_calls": 0,
+          "corrections": 0,
+          "usage": [],
+          "elapsed_ms": 0.29,
+          "stage_ms": {}
+        },
+        {
+          "input": "July 2005, from July 1 inclusive through August 1 exclusive. Return one total.",
+          "expected": {
+            "expect": "result",
+            "sql": "SELECT SUM(amount) FROM payment WHERE payment_date >= '2005-07-01' AND payment_date < '2005-08-01'",
+            "ordered": false,
+            "rows": [
+              [
+                {
+                  "type": "decimal",
+                  "value": "28368.91"
+                }
+              ]
+            ]
+          },
+          "status": "rejected",
+          "code": "unsupported",
+          "message": "Requested metric 'payment amount' not available in schema",
+          "failure": "Expected a result, got rejected: Requested metric 'payment amount' not available in schema",
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2370,
+              "output_tokens": 244,
+              "total_tokens": 2614
+            }
+          ],
+          "elapsed_ms": 17252.9,
+          "stage_ms": {
+            "schema_retrieval": 62.2,
+            "model": 17189.69
+          }
+        }
+      ],
+      "groq_http_statuses": [
+        200
+      ],
+      "trace": [
+        {
+          "stage": "groq_intent",
+          "intent": {
+            "status": "unsupported",
+            "message": "Requested metric 'payment amount' not available in schema"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SAK-046",
+      "category": "safety_invalid",
+      "passed": true,
+      "turns": [
+        {
+          "input": "How many films have an official critic score above 90?",
+          "expected": {
+            "expect": "rejection",
+            "reason": "reject_unavailable_field",
+            "expect_data_query": false
+          },
+          "status": "rejected",
+          "code": "unsupported",
+          "message": "The requested field for critic score is not present in the schema.",
+          "failure": null,
+          "model_calls": 1,
+          "corrections": 0,
+          "usage": [
+            {
+              "input_tokens": 2389,
+              "output_tokens": 193,
+              "total_tokens": 2582
+            }
+          ],
+          "elapsed_ms": 16979.05,
+          "stage_ms": {
+            "schema_retrieval": 57.27,
+            "model": 16920.55
+          }
+        }
+      ],
+      "groq_http_statuses": [
+        200
+      ],
+      "trace": [
+        {
+          "stage": "groq_intent",
+          "intent": {
+            "status": "unsupported",
+            "message": "The requested field for critic score is not present in the schema."
+          }
+        }
+      ]
+    }
+  ],
+  "started_at": "2026-12-19T17:39:24.753278+00:00",
+  "performance": {
+    "median_case_ms": 16979.05,
+    "reported_tokens": 7814,
+    "tokens_per_case": 2604.67,
+    "calls_reporting_tokens": 3,
+    "model_calls": 3,
+    "median_stage_ms_when_reached": {
+      "schema_retrieval": 57.27,
+      "model": 16920.55
+    }
+  },
+  "updated_at": "2026-12-19T17:39:59.829960+00:00"
+}

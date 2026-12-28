@@ -9,6 +9,7 @@ from server.core.ambiguity import known_ambiguity, unresolved_intent
 from server.core.calendar import calendar_context, utc_today
 from server.core.glossary import metric_tables, visible_terms
 from server.core.schema_context import SchemaCache, relevant_schema
+from server.core.timing import StageTimings
 from server.database.discovery import discover_schema
 from server.llm.factory import create_provider
 from server.llm.provider import IntentProvider
@@ -76,7 +77,11 @@ class IntentSession:
         pending = _PendingQuestion(request.question, anchor, request.clarifications, follow_up=request.follow_up)
         return self._accept(pending, IntentTurn(IntentResponse(status="clarification", message=message))).intent
 
-    def submit(self, text: str, *, follow_up: bool = False, remember: bool = True) -> IntentTurn:
+    def submit(
+        self, text: str, *, follow_up: bool = False, remember: bool = True, timings: StageTimings | None = None,
+    ) -> IntentTurn:
+        if timings is None:
+            timings = StageTimings()
         text = text.strip()
         if not text:
             raise ValueError("Enter a question or an answer")
@@ -99,7 +104,8 @@ class IntentSession:
         if clarification is not None:
             return self._accept(turn, IntentTurn(IntentResponse(status="clarification", message=clarification)))
 
-        snapshot = self._schema.get()
+        with timings.measure("schema_retrieval"):
+            snapshot = self._schema.get()
         required = set()
         if turn.follow_up is not None:
             previous = turn.follow_up.plan
@@ -121,7 +127,8 @@ class IntentSession:
             clarifications=turn.clarifications,
             follow_up=turn.follow_up,
         )
-        result = self._provider.generate_intent(request)
+        with timings.measure("model"):
+            result = self._provider.generate_intent(request)
         response = unresolved_intent(request, result.intent, today)
         if response.plan is not None and not schema.permits(response.plan):
             response = IntentResponse(

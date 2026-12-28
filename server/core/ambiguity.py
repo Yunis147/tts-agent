@@ -8,6 +8,10 @@ _EXPLICIT_DATE = re.compile(
     r"\b(?:\d{4}(?:-\d{2}(?:-\d{2})?)?|(?:last|past) \d+ (?:weeks?|months?|years?))\b",
     re.IGNORECASE,
 )
+_UNSPECIFIED_PERIOD = re.compile(
+    r"\b(?:during|in|for|over)\s+the\s+(?:date range|time range|time period|period)\b",
+    re.IGNORECASE,
+)
 
 
 def known_ambiguity(question: str, answers: tuple[str, ...], today: date) -> str | None:
@@ -15,6 +19,9 @@ def known_ambiguity(question: str, answers: tuple[str, ...], today: date) -> str
     if re.search(r"\b(?:recent|recently|lately)\b", question, re.IGNORECASE):
         if not mentioned_dates(today, resolved_text) and not _EXPLICIT_DATE.search(resolved_text):
             return "What date range should I use for recent? For example, last week or the last 7 days."
+    if _UNSPECIFIED_PERIOD.search(question):
+        if not mentioned_dates(today, resolved_text) and not _EXPLICIT_DATE.search(resolved_text):
+            return "Which date range should I use? Please specify the dates or month."
     if re.search(r"\brevenue\b", question, re.IGNORECASE):
         if not re.search(r"\b(?:gross|net|order totals)\b", resolved_text, re.IGNORECASE):
             return "Should revenue mean gross order totals, or net revenue after deductions?"

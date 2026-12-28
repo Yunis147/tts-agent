@@ -93,7 +93,7 @@ def evaluate_case(pipeline, case, expected_turns):
             "code": result.code, "message": result.message, "failure": score_turn(expected, result),
             "model_calls": result.model_calls, "corrections": result.corrections,
             "usage": [usage.model_dump(exclude_none=True) for usage in result.usage],
-            "elapsed_ms": elapsed_ms,
+            "elapsed_ms": elapsed_ms, "stage_ms": dict(result.stage_ms),
         }
         if execution is not None:
             detail.update(

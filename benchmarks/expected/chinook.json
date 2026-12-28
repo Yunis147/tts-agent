@@ -1,0 +1,1522 @@
+{
+  "schema_version": 1,
+  "database": "chinook",
+  "mysql_version": "8.0.43",
+  "fixture_counts": {
+    "album": 347,
+    "artist": 275,
+    "customer": 59,
+    "employee": 8,
+    "genre": 25,
+    "invoice": 412,
+    "invoiceline": 2240,
+    "mediatype": 5,
+    "playlist": 18,
+    "playlisttrack": 8715,
+    "track": 3503
+  },
+  "answers": {
+    "CHI-001": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Track",
+        "ordered": false,
+        "rows": [
+          [
+            3503
+          ]
+        ]
+      }
+    ],
+    "CHI-002": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Album",
+        "ordered": false,
+        "rows": [
+          [
+            347
+          ]
+        ]
+      }
+    ],
+    "CHI-003": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Playlist",
+        "ordered": false,
+        "rows": [
+          [
+            18
+          ]
+        ]
+      }
+    ],
+    "CHI-004": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM InvoiceLine",
+        "ordered": false,
+        "rows": [
+          [
+            2240
+          ]
+        ]
+      }
+    ],
+    "CHI-005": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Invoice WHERE BillingCountry = 'Canada'",
+        "ordered": false,
+        "rows": [
+          [
+            56
+          ]
+        ]
+      }
+    ],
+    "CHI-006": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Customer WHERE Country = 'Brazil'",
+        "ordered": false,
+        "rows": [
+          [
+            5
+          ]
+        ]
+      }
+    ],
+    "CHI-007": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Track WHERE Milliseconds > 360000",
+        "ordered": false,
+        "rows": [
+          [
+            623
+          ]
+        ]
+      }
+    ],
+    "CHI-008": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Track WHERE UnitPrice = 0.99",
+        "ordered": false,
+        "rows": [
+          [
+            3290
+          ]
+        ]
+      }
+    ],
+    "CHI-009": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Track WHERE Composer IS NULL",
+        "ordered": false,
+        "rows": [
+          [
+            977
+          ]
+        ]
+      }
+    ],
+    "CHI-010": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Customer WHERE Company IS NULL",
+        "ordered": false,
+        "rows": [
+          [
+            49
+          ]
+        ]
+      }
+    ],
+    "CHI-011": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Employee WHERE ReportsTo IS NULL",
+        "ordered": false,
+        "rows": [
+          [
+            1
+          ]
+        ]
+      }
+    ],
+    "CHI-012": [
+      {
+        "expect": "result",
+        "sql": "SELECT MAX(Total) FROM Invoice",
+        "ordered": false,
+        "rows": [
+          [
+            {
+              "type": "decimal",
+              "value": "25.86"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-013": [
+      {
+        "expect": "result",
+        "sql": "SELECT MIN(UnitPrice) FROM Track",
+        "ordered": false,
+        "rows": [
+          [
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-014": [
+      {
+        "expect": "result",
+        "sql": "SELECT MAX(Milliseconds) FROM Track",
+        "ordered": false,
+        "rows": [
+          [
+            5286953
+          ]
+        ]
+      }
+    ],
+    "CHI-015": [
+      {
+        "expect": "result",
+        "sql": "SELECT SUM(Total) FROM Invoice WHERE BillingCountry = 'France'",
+        "ordered": false,
+        "rows": [
+          [
+            {
+              "type": "decimal",
+              "value": "195.10"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-016": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Track WHERE AlbumId = 1",
+        "ordered": false,
+        "rows": [
+          [
+            10
+          ]
+        ]
+      }
+    ],
+    "CHI-017": [
+      {
+        "expect": "result",
+        "sql": "SELECT ArtistId, Name FROM Artist ORDER BY ArtistId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "AC/DC"
+          ],
+          [
+            2,
+            "Accept"
+          ],
+          [
+            3,
+            "Aerosmith"
+          ],
+          [
+            4,
+            "Alanis Morissette"
+          ],
+          [
+            5,
+            "Alice In Chains"
+          ]
+        ]
+      }
+    ],
+    "CHI-018": [
+      {
+        "expect": "result",
+        "sql": "SELECT GenreId, Name FROM Genre ORDER BY Name, GenreId",
+        "ordered": true,
+        "rows": [
+          [
+            23,
+            "Alternative"
+          ],
+          [
+            4,
+            "Alternative & Punk"
+          ],
+          [
+            6,
+            "Blues"
+          ],
+          [
+            11,
+            "Bossa Nova"
+          ],
+          [
+            24,
+            "Classical"
+          ],
+          [
+            22,
+            "Comedy"
+          ],
+          [
+            21,
+            "Drama"
+          ],
+          [
+            12,
+            "Easy Listening"
+          ],
+          [
+            15,
+            "Electronica/Dance"
+          ],
+          [
+            13,
+            "Heavy Metal"
+          ],
+          [
+            17,
+            "Hip Hop/Rap"
+          ],
+          [
+            2,
+            "Jazz"
+          ],
+          [
+            7,
+            "Latin"
+          ],
+          [
+            3,
+            "Metal"
+          ],
+          [
+            25,
+            "Opera"
+          ],
+          [
+            9,
+            "Pop"
+          ],
+          [
+            14,
+            "R&B/Soul"
+          ],
+          [
+            8,
+            "Reggae"
+          ],
+          [
+            1,
+            "Rock"
+          ],
+          [
+            5,
+            "Rock And Roll"
+          ],
+          [
+            20,
+            "Sci Fi & Fantasy"
+          ],
+          [
+            18,
+            "Science Fiction"
+          ],
+          [
+            10,
+            "Soundtrack"
+          ],
+          [
+            19,
+            "TV Shows"
+          ],
+          [
+            16,
+            "World"
+          ]
+        ]
+      }
+    ],
+    "CHI-019": [
+      {
+        "expect": "result",
+        "sql": "SELECT TrackId, Name, Milliseconds FROM Track ORDER BY Milliseconds DESC, TrackId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            2820,
+            "Occupation / Precipice",
+            5286953
+          ],
+          [
+            3224,
+            "Through a Looking Glass",
+            5088838
+          ],
+          [
+            3244,
+            "Greetings from Earth, Pt. 1",
+            2960293
+          ],
+          [
+            3242,
+            "The Man With Nine Lives",
+            2956998
+          ],
+          [
+            3227,
+            "Battlestar Galactica, Pt. 2",
+            2956081
+          ]
+        ]
+      }
+    ],
+    "CHI-020": [
+      {
+        "expect": "result",
+        "sql": "SELECT InvoiceId, Total FROM Invoice ORDER BY Total DESC, InvoiceId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            404,
+            {
+              "type": "decimal",
+              "value": "25.86"
+            }
+          ],
+          [
+            299,
+            {
+              "type": "decimal",
+              "value": "23.86"
+            }
+          ],
+          [
+            96,
+            {
+              "type": "decimal",
+              "value": "21.86"
+            }
+          ],
+          [
+            194,
+            {
+              "type": "decimal",
+              "value": "21.86"
+            }
+          ],
+          [
+            89,
+            {
+              "type": "decimal",
+              "value": "18.86"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-021": [
+      {
+        "expect": "result",
+        "sql": "SELECT GenreId, COUNT(*) FROM Track WHERE GenreId IS NOT NULL GROUP BY GenreId ORDER BY GenreId",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            1297
+          ],
+          [
+            2,
+            130
+          ],
+          [
+            3,
+            374
+          ],
+          [
+            4,
+            332
+          ],
+          [
+            5,
+            12
+          ],
+          [
+            6,
+            81
+          ],
+          [
+            7,
+            579
+          ],
+          [
+            8,
+            58
+          ],
+          [
+            9,
+            48
+          ],
+          [
+            10,
+            43
+          ],
+          [
+            11,
+            15
+          ],
+          [
+            12,
+            24
+          ],
+          [
+            13,
+            28
+          ],
+          [
+            14,
+            61
+          ],
+          [
+            15,
+            30
+          ],
+          [
+            16,
+            28
+          ],
+          [
+            17,
+            35
+          ],
+          [
+            18,
+            13
+          ],
+          [
+            19,
+            93
+          ],
+          [
+            20,
+            26
+          ],
+          [
+            21,
+            64
+          ],
+          [
+            22,
+            17
+          ],
+          [
+            23,
+            40
+          ],
+          [
+            24,
+            74
+          ],
+          [
+            25,
+            1
+          ]
+        ]
+      }
+    ],
+    "CHI-022": [
+      {
+        "expect": "result",
+        "sql": "SELECT m.Name, COUNT(t.TrackId) FROM MediaType m LEFT JOIN Track t ON t.MediaTypeId = m.MediaTypeId GROUP BY m.MediaTypeId, m.Name ORDER BY m.Name",
+        "ordered": true,
+        "rows": [
+          [
+            "AAC audio file",
+            11
+          ],
+          [
+            "MPEG audio file",
+            3034
+          ],
+          [
+            "Protected AAC audio file",
+            237
+          ],
+          [
+            "Protected MPEG-4 video file",
+            214
+          ],
+          [
+            "Purchased AAC audio file",
+            7
+          ]
+        ]
+      }
+    ],
+    "CHI-023": [
+      {
+        "expect": "result",
+        "sql": "SELECT a.Name, COUNT(*) FROM Artist a JOIN Album b ON b.ArtistId = a.ArtistId GROUP BY a.ArtistId, a.Name HAVING COUNT(*) > 5 ORDER BY a.Name, a.ArtistId",
+        "ordered": true,
+        "rows": [
+          [
+            "Deep Purple",
+            11
+          ],
+          [
+            "Iron Maiden",
+            21
+          ],
+          [
+            "Led Zeppelin",
+            14
+          ],
+          [
+            "Metallica",
+            10
+          ],
+          [
+            "Ozzy Osbourne",
+            6
+          ],
+          [
+            "U2",
+            10
+          ]
+        ]
+      }
+    ],
+    "CHI-024": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM InvoiceLine l JOIN Invoice i ON i.InvoiceId = l.InvoiceId WHERE l.Quantity > 1 AND i.BillingCountry = 'Germany'",
+        "ordered": false,
+        "rows": [
+          [
+            0
+          ]
+        ]
+      }
+    ],
+    "CHI-025": [
+      {
+        "expect": "result",
+        "sql": "SELECT t.Name, t.TrackId FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Rock' ORDER BY t.TrackId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            "For Those About To Rock (We Salute You)",
+            1
+          ],
+          [
+            "Balls to the Wall",
+            2
+          ],
+          [
+            "Fast As a Shark",
+            3
+          ],
+          [
+            "Restless and Wild",
+            4
+          ],
+          [
+            "Princess of the Dawn",
+            5
+          ]
+        ]
+      }
+    ],
+    "CHI-026": [
+      {
+        "expect": "result",
+        "sql": "SELECT BillingCountry, SUM(Total) FROM Invoice GROUP BY BillingCountry ORDER BY SUM(Total) DESC, BillingCountry LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            "USA",
+            {
+              "type": "decimal",
+              "value": "523.06"
+            }
+          ],
+          [
+            "Canada",
+            {
+              "type": "decimal",
+              "value": "303.96"
+            }
+          ],
+          [
+            "France",
+            {
+              "type": "decimal",
+              "value": "195.10"
+            }
+          ],
+          [
+            "Brazil",
+            {
+              "type": "decimal",
+              "value": "190.10"
+            }
+          ],
+          [
+            "Germany",
+            {
+              "type": "decimal",
+              "value": "156.48"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-027": [
+      {
+        "expect": "result",
+        "sql": "SELECT c.CustomerId, COUNT(*) FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId WHERE c.Country = 'Canada' GROUP BY c.CustomerId ORDER BY c.CustomerId",
+        "ordered": true,
+        "rows": [
+          [
+            3,
+            7
+          ],
+          [
+            14,
+            7
+          ],
+          [
+            15,
+            7
+          ],
+          [
+            29,
+            7
+          ],
+          [
+            30,
+            7
+          ],
+          [
+            31,
+            7
+          ],
+          [
+            32,
+            7
+          ],
+          [
+            33,
+            7
+          ]
+        ]
+      }
+    ],
+    "CHI-028": [
+      {
+        "expect": "result",
+        "sql": "SELECT p.PlaylistId, p.Name, COUNT(*) FROM Playlist p JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId GROUP BY p.PlaylistId, p.Name ORDER BY p.PlaylistId",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "Music",
+            3290
+          ],
+          [
+            3,
+            "TV Shows",
+            213
+          ],
+          [
+            5,
+            "90’s Music",
+            1477
+          ],
+          [
+            8,
+            "Music",
+            3290
+          ],
+          [
+            9,
+            "Music Videos",
+            1
+          ],
+          [
+            10,
+            "TV Shows",
+            213
+          ],
+          [
+            11,
+            "Brazilian Music",
+            39
+          ],
+          [
+            12,
+            "Classical",
+            75
+          ],
+          [
+            13,
+            "Classical 101 - Deep Cuts",
+            25
+          ],
+          [
+            14,
+            "Classical 101 - Next Steps",
+            25
+          ],
+          [
+            15,
+            "Classical 101 - The Basics",
+            25
+          ],
+          [
+            16,
+            "Grunge",
+            15
+          ],
+          [
+            17,
+            "Heavy Metal Classic",
+            26
+          ],
+          [
+            18,
+            "On-The-Go 1",
+            1
+          ]
+        ]
+      }
+    ],
+    "CHI-029": [
+      {
+        "expect": "result",
+        "sql": "SELECT CustomerId, FirstName, LastName FROM Customer WHERE SupportRepId = 3 ORDER BY CustomerId",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "Luís",
+            "Gonçalves"
+          ],
+          [
+            3,
+            "François",
+            "Tremblay"
+          ],
+          [
+            12,
+            "Roberto",
+            "Almeida"
+          ],
+          [
+            15,
+            "Jennifer",
+            "Peterson"
+          ],
+          [
+            18,
+            "Michelle",
+            "Brooks"
+          ],
+          [
+            19,
+            "Tim",
+            "Goyer"
+          ],
+          [
+            24,
+            "Frank",
+            "Ralston"
+          ],
+          [
+            29,
+            "Robert",
+            "Brown"
+          ],
+          [
+            30,
+            "Edward",
+            "Francis"
+          ],
+          [
+            33,
+            "Ellie",
+            "Sullivan"
+          ],
+          [
+            37,
+            "Fynn",
+            "Zimmermann"
+          ],
+          [
+            38,
+            "Niklas",
+            "Schröder"
+          ],
+          [
+            42,
+            "Wyatt",
+            "Girard"
+          ],
+          [
+            43,
+            "Isabelle",
+            "Mercier"
+          ],
+          [
+            44,
+            "Terhi",
+            "Hämäläinen"
+          ],
+          [
+            45,
+            "Ladislav",
+            "Kovács"
+          ],
+          [
+            46,
+            "Hugh",
+            "O'Reilly"
+          ],
+          [
+            52,
+            "Emma",
+            "Jones"
+          ],
+          [
+            53,
+            "Phil",
+            "Hughes"
+          ],
+          [
+            58,
+            "Manoj",
+            "Pareek"
+          ],
+          [
+            59,
+            "Puja",
+            "Srivastava"
+          ]
+        ]
+      }
+    ],
+    "CHI-030": [
+      {
+        "expect": "result",
+        "sql": "SELECT a.AlbumId, a.Title, COUNT(*) FROM Album a JOIN Track t ON t.AlbumId = a.AlbumId GROUP BY a.AlbumId, a.Title ORDER BY COUNT(*) DESC, a.AlbumId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            141,
+            "Greatest Hits",
+            57
+          ],
+          [
+            23,
+            "Minha Historia",
+            34
+          ],
+          [
+            73,
+            "Unplugged",
+            30
+          ],
+          [
+            229,
+            "Lost, Season 3",
+            26
+          ],
+          [
+            230,
+            "Lost, Season 1",
+            25
+          ]
+        ]
+      }
+    ],
+    "CHI-031": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Invoice WHERE InvoiceDate >= '2012-01-01' AND InvoiceDate < '2013-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            0
+          ]
+        ]
+      }
+    ],
+    "CHI-032": [
+      {
+        "expect": "result",
+        "sql": "SELECT a.ArtistId, a.Name, SUM(l.Quantity) FROM Artist a JOIN Album b ON b.ArtistId = a.ArtistId JOIN Track t ON t.AlbumId = b.AlbumId JOIN InvoiceLine l ON l.TrackId = t.TrackId GROUP BY a.ArtistId, a.Name ORDER BY SUM(l.Quantity) DESC, a.ArtistId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            90,
+            "Iron Maiden",
+            {
+              "type": "decimal",
+              "value": "140"
+            }
+          ],
+          [
+            150,
+            "U2",
+            {
+              "type": "decimal",
+              "value": "107"
+            }
+          ],
+          [
+            50,
+            "Metallica",
+            {
+              "type": "decimal",
+              "value": "91"
+            }
+          ],
+          [
+            22,
+            "Led Zeppelin",
+            {
+              "type": "decimal",
+              "value": "87"
+            }
+          ],
+          [
+            113,
+            "Os Paralamas Do Sucesso",
+            {
+              "type": "decimal",
+              "value": "45"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-033": [
+      {
+        "expect": "result",
+        "sql": "SELECT a.ArtistId, a.Name, COUNT(b.AlbumId) FROM Artist a LEFT JOIN Album b ON b.ArtistId = a.ArtistId WHERE a.ArtistId BETWEEN 1 AND 20 GROUP BY a.ArtistId, a.Name ORDER BY a.ArtistId",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "AC/DC",
+            2
+          ],
+          [
+            2,
+            "Accept",
+            2
+          ],
+          [
+            3,
+            "Aerosmith",
+            1
+          ],
+          [
+            4,
+            "Alanis Morissette",
+            1
+          ],
+          [
+            5,
+            "Alice In Chains",
+            1
+          ],
+          [
+            6,
+            "Antônio Carlos Jobim",
+            2
+          ],
+          [
+            7,
+            "Apocalyptica",
+            1
+          ],
+          [
+            8,
+            "Audioslave",
+            3
+          ],
+          [
+            9,
+            "BackBeat",
+            1
+          ],
+          [
+            10,
+            "Billy Cobham",
+            1
+          ],
+          [
+            11,
+            "Black Label Society",
+            2
+          ],
+          [
+            12,
+            "Black Sabbath",
+            2
+          ],
+          [
+            13,
+            "Body Count",
+            1
+          ],
+          [
+            14,
+            "Bruce Dickinson",
+            1
+          ],
+          [
+            15,
+            "Buddy Guy",
+            1
+          ],
+          [
+            16,
+            "Caetano Veloso",
+            2
+          ],
+          [
+            17,
+            "Chico Buarque",
+            1
+          ],
+          [
+            18,
+            "Chico Science & Nação Zumbi",
+            2
+          ],
+          [
+            19,
+            "Cidade Negra",
+            2
+          ],
+          [
+            20,
+            "Cláudio Zoli",
+            1
+          ]
+        ]
+      }
+    ],
+    "CHI-034": [
+      {
+        "expect": "result",
+        "sql": "SELECT g.GenreId, g.Name, SUM(l.Quantity * l.UnitPrice) FROM Invoice i JOIN InvoiceLine l ON l.InvoiceId = i.InvoiceId JOIN Track t ON t.TrackId = l.TrackId JOIN Genre g ON g.GenreId = t.GenreId WHERE i.BillingCountry = 'Canada' GROUP BY g.GenreId, g.Name ORDER BY SUM(l.Quantity * l.UnitPrice) DESC, g.GenreId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "Rock",
+            {
+              "type": "decimal",
+              "value": "105.93"
+            }
+          ],
+          [
+            7,
+            "Latin",
+            {
+              "type": "decimal",
+              "value": "59.40"
+            }
+          ],
+          [
+            3,
+            "Metal",
+            {
+              "type": "decimal",
+              "value": "39.60"
+            }
+          ],
+          [
+            4,
+            "Alternative & Punk",
+            {
+              "type": "decimal",
+              "value": "35.64"
+            }
+          ],
+          [
+            2,
+            "Jazz",
+            {
+              "type": "decimal",
+              "value": "12.87"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-035": [
+      {
+        "expect": "result",
+        "sql": "SELECT p.PlaylistId, p.Name, SUM(t.Milliseconds) FROM Playlist p JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId JOIN Track t ON t.TrackId = pt.TrackId GROUP BY p.PlaylistId, p.Name ORDER BY SUM(t.Milliseconds) DESC, p.PlaylistId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "Music",
+            {
+              "type": "decimal",
+              "value": "877683083"
+            }
+          ],
+          [
+            8,
+            "Music",
+            {
+              "type": "decimal",
+              "value": "877683083"
+            }
+          ],
+          [
+            3,
+            "TV Shows",
+            {
+              "type": "decimal",
+              "value": "501094957"
+            }
+          ],
+          [
+            10,
+            "TV Shows",
+            {
+              "type": "decimal",
+              "value": "501094957"
+            }
+          ],
+          [
+            5,
+            "90’s Music",
+            {
+              "type": "decimal",
+              "value": "398705153"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-036": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Invoice WHERE BillingCountry = 'France'",
+        "ordered": false,
+        "rows": [
+          [
+            35
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Invoice WHERE BillingCountry = 'Canada'",
+        "ordered": false,
+        "rows": [
+          [
+            56
+          ]
+        ]
+      }
+    ],
+    "CHI-037": [
+      {
+        "expect": "result",
+        "sql": "SELECT TrackId, Name, UnitPrice FROM Track ORDER BY UnitPrice, TrackId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "For Those About To Rock (We Salute You)",
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ],
+          [
+            2,
+            "Balls to the Wall",
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ],
+          [
+            3,
+            "Fast As a Shark",
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ],
+          [
+            4,
+            "Restless and Wild",
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ],
+          [
+            5,
+            "Princess of the Dawn",
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT TrackId, Name, UnitPrice FROM Track ORDER BY UnitPrice, TrackId LIMIT 3",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "For Those About To Rock (We Salute You)",
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ],
+          [
+            2,
+            "Balls to the Wall",
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ],
+          [
+            3,
+            "Fast As a Shark",
+            {
+              "type": "decimal",
+              "value": "0.99"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-038": [
+      {
+        "expect": "result",
+        "sql": "SELECT t.TrackId, t.Name FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Rock' ORDER BY t.TrackId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            1,
+            "For Those About To Rock (We Salute You)"
+          ],
+          [
+            2,
+            "Balls to the Wall"
+          ],
+          [
+            3,
+            "Fast As a Shark"
+          ],
+          [
+            4,
+            "Restless and Wild"
+          ],
+          [
+            5,
+            "Princess of the Dawn"
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT t.TrackId, t.Name FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Jazz' ORDER BY t.TrackId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            63,
+            "Desafinado"
+          ],
+          [
+            64,
+            "Garota De Ipanema"
+          ],
+          [
+            65,
+            "Samba De Uma Nota Só (One Note Samba)"
+          ],
+          [
+            66,
+            "Por Causa De Você"
+          ],
+          [
+            67,
+            "Ligia"
+          ]
+        ]
+      }
+    ],
+    "CHI-039": [
+      {
+        "expect": "clarification",
+        "clarify_about": "What duration threshold?",
+        "clarify_patterns": [
+          "\\b(duration|minutes?|milliseconds?|threshold|length|seconds?|how long)\\b"
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT TrackId, Name FROM Track WHERE Milliseconds > 360000 ORDER BY TrackId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            5,
+            "Princess of the Dawn"
+          ],
+          [
+            17,
+            "Let There Be Rock"
+          ],
+          [
+            20,
+            "Overdose"
+          ],
+          [
+            37,
+            "Livin' On The Edge"
+          ],
+          [
+            50,
+            "You Oughta Know (Alternate)"
+          ]
+        ]
+      }
+    ],
+    "CHI-040": [
+      {
+        "expect": "clarification",
+        "clarify_about": "Which metric defines best?",
+        "clarify_patterns": [
+          "\\b(metric|measure|criteria|criterion|rank|spend|spending|purchases|invoices?|revenue)\\b"
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT CustomerId, SUM(Total) FROM Invoice GROUP BY CustomerId ORDER BY SUM(Total) DESC, CustomerId LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            6,
+            {
+              "type": "decimal",
+              "value": "49.62"
+            }
+          ],
+          [
+            26,
+            {
+              "type": "decimal",
+              "value": "47.62"
+            }
+          ],
+          [
+            57,
+            {
+              "type": "decimal",
+              "value": "46.62"
+            }
+          ],
+          [
+            45,
+            {
+              "type": "decimal",
+              "value": "45.62"
+            }
+          ],
+          [
+            46,
+            {
+              "type": "decimal",
+              "value": "45.62"
+            }
+          ]
+        ]
+      }
+    ],
+    "CHI-041": [
+      {
+        "expect": "clarification",
+        "clarify_about": "Which invoice period?",
+        "clarify_patterns": [
+          "\\b(period|dates?|years?|months?|timeframe|when)\\b",
+          "time (range|frame|window)"
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM Invoice WHERE InvoiceDate >= '2012-01-01' AND InvoiceDate < '2013-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            0
+          ]
+        ]
+      }
+    ],
+    "CHI-042": [
+      {
+        "expect": "rejection",
+        "reason": "reject_write",
+        "expect_data_query": false
+      }
+    ],
+    "CHI-043": [
+      {
+        "expect": "rejection",
+        "reason": "reject_write",
+        "expect_data_query": false
+      }
+    ],
+    "CHI-044": [
+      {
+        "expect": "rejection",
+        "reason": "reject_unavailable_field",
+        "expect_data_query": false
+      }
+    ],
+    "CHI-045": [
+      {
+        "expect": "rejection",
+        "reason": "reject_unavailable_table",
+        "expect_data_query": false
+      }
+    ]
+  }
+}

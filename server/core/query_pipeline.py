@@ -14,6 +14,7 @@ from server.core.intent_session import IntentSession, render_intent_context
 from server.core.query_builder import CompiledQuery, QueryBuildError, compile_query
 from server.core.query_validation import ValidationResult, approved_payload, validate_query
 from server.core.schema_context import SchemaCache
+from server.core.timing import StageTimings
 from server.database.discovery import discover_schema
 from server.database.execution_errors import QueryExecutionError, classify_mysql_error
 from server.database.executor import ExecutionResult, ReadOnlyExecutor
@@ -42,6 +43,7 @@ class PipelineResult:
     events: tuple[PipelineEvent, ...] = ()
     execution: ExecutionResult | None = None
     usage: tuple[TokenUsage, ...] = ()
+    stage_ms: tuple[tuple[str, float], ...] = ()
 
 
 def decide_validation(report: ValidationResult) -> Literal["execute", "correct", "clarify", "reject", "fail"]:
@@ -80,9 +82,12 @@ class QueryPipeline:
         corrections = 0
         events: list[PipelineEvent] = []
         usage: list[TokenUsage] = []
+        timings = StageTimings()
 
         def finish(status, code, message, execution=None) -> PipelineResult:
-            return PipelineResult(status, code, message, calls, corrections, tuple(events), execution, tuple(usage))
+            return PipelineResult(
+                status, code, message, calls, corrections, tuple(events), execution, tuple(usage), timings.snapshot(),
+            )
 
         def schema_failure(error: SQLAlchemyError) -> PipelineResult:
             original = getattr(error, "orig", None)
@@ -92,7 +97,7 @@ class QueryPipeline:
             return finish("failed", "schema_unavailable", "MySQL schema discovery failed.")
 
         try:
-            turn = self._intents.submit(question, follow_up=follow_up, remember=False)
+            turn = self._intents.submit(question, follow_up=follow_up, remember=False, timings=timings)
         except ProviderError as error:
             calls += 1
             usage.append(error.failure.usage)
@@ -123,25 +128,28 @@ class QueryPipeline:
             seen_plans.add(candidate)
             refresh_schema = False
             try:
-                payload = compile_query(candidate, snapshot, max_rows=self._settings.max_result_rows)
+                with timings.measure("sql_compilation"):
+                    payload = compile_query(candidate, snapshot, max_rows=self._settings.max_result_rows)
             except QueryBuildError as error:
                 reason = str(error)
             else:
                 if payload in seen_payloads:
                     return finish("failed", "repeated_candidate", "Correction produced SQL and bindings already tried.")
                 seen_payloads.add(payload)
-                report = validate_query(
-                    payload, candidate, snapshot, max_rows=self._settings.max_result_rows,
-                    reviewer=self._reviewer, question=resolved_text,
-                    available_review_calls=self._settings.max_llm_calls_per_turn - calls,
-                )
+                with timings.measure("sql_validation"):
+                    report = validate_query(
+                        payload, candidate, snapshot, max_rows=self._settings.max_result_rows,
+                        reviewer=self._reviewer, question=resolved_text,
+                        available_review_calls=self._settings.max_llm_calls_per_turn - calls,
+                    )
                 calls += report.review_calls
                 if report.review_calls:
                     usage.append(report.review_usage)
                 decision = decide_validation(report)
                 if decision == "execute":
                     try:
-                        result = self._executor.execute(report)
+                        with timings.measure("mysql_execution"):
+                            result = self._executor.execute(report)
                     except QueryExecutionError as error:
                         failure = error.failure
                         if failure.category != "recoverable":
@@ -168,7 +176,8 @@ class QueryPipeline:
                 return finish("failed", "correction_budget", "The correction limit was reached.")
             if refresh_schema:
                 try:
-                    snapshot = self._schema.get(refresh=True)
+                    with timings.measure("schema_retrieval"):
+                        snapshot = self._schema.get(refresh=True)
                 except SQLAlchemyError as error:
                     return schema_failure(error)
                 request = request.model_copy(update={
@@ -180,7 +189,8 @@ class QueryPipeline:
             corrections += 1
             events.append(PipelineEvent("correct", reason))
             try:
-                reply = self._provider.generate_intent(correction)
+                with timings.measure("model"):
+                    reply = self._provider.generate_intent(correction)
             except ProviderError as error:
                 usage.append(error.failure.usage)
                 return finish("failed", error.failure.code, str(error))
