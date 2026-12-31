@@ -1,0 +1,1033 @@
+{
+  "schema_version": 1,
+  "database": "employees",
+  "mysql_version": "8.0.43",
+  "fixture_counts": {
+    "departments": 9,
+    "dept_emp": 331603,
+    "dept_manager": 24,
+    "employees": 300024,
+    "salaries": 2844047,
+    "titles": 443308
+  },
+  "answers": {
+    "EMP-001": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees",
+        "ordered": false,
+        "rows": [
+          [
+            300024
+          ]
+        ]
+      }
+    ],
+    "EMP-002": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees WHERE gender = 'F' AND hire_date >= '1995-01-01' AND hire_date < '1996-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            4795
+          ]
+        ]
+      }
+    ],
+    "EMP-003": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees WHERE hire_date < '1990-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            164797
+          ]
+        ]
+      }
+    ],
+    "EMP-004": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees WHERE birth_date >= '1960-01-01' AND birth_date < '1961-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            23126
+          ]
+        ]
+      }
+    ],
+    "EMP-005": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees WHERE first_name = 'Georgi'",
+        "ordered": false,
+        "rows": [
+          [
+            253
+          ]
+        ]
+      }
+    ],
+    "EMP-006": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees WHERE last_name = 'Facello'",
+        "ordered": false,
+        "rows": [
+          [
+            186
+          ]
+        ]
+      }
+    ],
+    "EMP-007": [
+      {
+        "expect": "result",
+        "sql": "SELECT MIN(hire_date) FROM employees",
+        "ordered": false,
+        "rows": [
+          [
+            {
+              "type": "date",
+              "value": "1985-01-01"
+            }
+          ]
+        ]
+      }
+    ],
+    "EMP-008": [
+      {
+        "expect": "result",
+        "sql": "SELECT MAX(hire_date) FROM employees",
+        "ordered": false,
+        "rows": [
+          [
+            {
+              "type": "date",
+              "value": "2000-01-28"
+            }
+          ]
+        ]
+      }
+    ],
+    "EMP-009": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM departments",
+        "ordered": false,
+        "rows": [
+          [
+            9
+          ]
+        ]
+      }
+    ],
+    "EMP-010": [
+      {
+        "expect": "result",
+        "sql": "SELECT dept_no, dept_name FROM departments ORDER BY dept_no",
+        "ordered": true,
+        "rows": [
+          [
+            "d001",
+            "Marketing"
+          ],
+          [
+            "d002",
+            "Finance"
+          ],
+          [
+            "d003",
+            "Human Resources"
+          ],
+          [
+            "d004",
+            "Production"
+          ],
+          [
+            "d005",
+            "Development"
+          ],
+          [
+            "d006",
+            "Quality Management"
+          ],
+          [
+            "d007",
+            "Sales"
+          ],
+          [
+            "d008",
+            "Research"
+          ],
+          [
+            "d009",
+            "Customer Service"
+          ]
+        ]
+      }
+    ],
+    "EMP-011": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM salaries WHERE salary >= 100000",
+        "ordered": false,
+        "rows": [
+          [
+            94709
+          ]
+        ]
+      }
+    ],
+    "EMP-012": [
+      {
+        "expect": "result",
+        "sql": "SELECT MAX(salary) FROM salaries",
+        "ordered": false,
+        "rows": [
+          [
+            158220
+          ]
+        ]
+      }
+    ],
+    "EMP-013": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM titles WHERE title = 'Engineer'",
+        "ordered": false,
+        "rows": [
+          [
+            115003
+          ]
+        ]
+      }
+    ],
+    "EMP-014": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM dept_emp WHERE from_date >= '1999-01-01' AND from_date < '2000-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            23352
+          ]
+        ]
+      }
+    ],
+    "EMP-015": [
+      {
+        "expect": "result",
+        "sql": "SELECT emp_no, first_name, last_name FROM employees ORDER BY emp_no LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            10001,
+            "Georgi",
+            "Facello"
+          ],
+          [
+            10002,
+            "Bezalel",
+            "Simmel"
+          ],
+          [
+            10003,
+            "Parto",
+            "Bamford"
+          ],
+          [
+            10004,
+            "Chirstian",
+            "Koblick"
+          ],
+          [
+            10005,
+            "Kyoichi",
+            "Maliniak"
+          ]
+        ]
+      }
+    ],
+    "EMP-016": [
+      {
+        "expect": "result",
+        "sql": "SELECT gender, COUNT(*) FROM employees WHERE hire_date >= '1994-01-01' AND hire_date < '1995-01-01' GROUP BY gender ORDER BY gender",
+        "ordered": true,
+        "rows": [
+          [
+            "M",
+            8818
+          ],
+          [
+            "F",
+            6017
+          ]
+        ]
+      }
+    ],
+    "EMP-017": [
+      {
+        "expect": "result",
+        "sql": "SELECT e.emp_no, e.first_name, e.last_name, a.dept_no FROM employees e JOIN dept_emp a ON a.emp_no = e.emp_no WHERE a.to_date = '9999-01-01' ORDER BY e.emp_no, a.dept_no LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            10001,
+            "Georgi",
+            "Facello",
+            "d005"
+          ],
+          [
+            10002,
+            "Bezalel",
+            "Simmel",
+            "d007"
+          ],
+          [
+            10003,
+            "Parto",
+            "Bamford",
+            "d004"
+          ],
+          [
+            10004,
+            "Chirstian",
+            "Koblick",
+            "d004"
+          ],
+          [
+            10005,
+            "Kyoichi",
+            "Maliniak",
+            "d003"
+          ]
+        ]
+      }
+    ],
+    "EMP-018": [
+      {
+        "expect": "result",
+        "sql": "SELECT d.dept_no, COUNT(a.emp_no) FROM departments d LEFT JOIN dept_emp a ON a.dept_no = d.dept_no AND a.to_date = '9999-01-01' GROUP BY d.dept_no ORDER BY d.dept_no",
+        "ordered": true,
+        "rows": [
+          [
+            "d001",
+            14842
+          ],
+          [
+            "d002",
+            12437
+          ],
+          [
+            "d003",
+            12898
+          ],
+          [
+            "d004",
+            53304
+          ],
+          [
+            "d005",
+            61386
+          ],
+          [
+            "d006",
+            14546
+          ],
+          [
+            "d007",
+            37701
+          ],
+          [
+            "d008",
+            15441
+          ],
+          [
+            "d009",
+            17569
+          ]
+        ]
+      }
+    ],
+    "EMP-019": [
+      {
+        "expect": "result",
+        "sql": "SELECT d.dept_name, COUNT(m.emp_no) FROM departments d LEFT JOIN dept_manager m ON m.dept_no = d.dept_no GROUP BY d.dept_no, d.dept_name ORDER BY d.dept_name",
+        "ordered": true,
+        "rows": [
+          [
+            "Customer Service",
+            4
+          ],
+          [
+            "Development",
+            2
+          ],
+          [
+            "Finance",
+            2
+          ],
+          [
+            "Human Resources",
+            2
+          ],
+          [
+            "Marketing",
+            2
+          ],
+          [
+            "Production",
+            4
+          ],
+          [
+            "Quality Management",
+            4
+          ],
+          [
+            "Research",
+            2
+          ],
+          [
+            "Sales",
+            2
+          ]
+        ]
+      }
+    ],
+    "EMP-020": [
+      {
+        "expect": "result",
+        "sql": "SELECT d.dept_name, d.dept_no FROM departments d JOIN dept_emp a ON a.dept_no = d.dept_no WHERE a.emp_no = 10001 AND a.to_date = '9999-01-01' ORDER BY d.dept_no",
+        "ordered": true,
+        "rows": [
+          [
+            "Development",
+            "d005"
+          ]
+        ]
+      }
+    ],
+    "EMP-021": [
+      {
+        "expect": "result",
+        "sql": "SELECT from_date, salary FROM salaries WHERE emp_no = 10001 ORDER BY from_date LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            {
+              "type": "date",
+              "value": "1986-06-26"
+            },
+            60117
+          ],
+          [
+            {
+              "type": "date",
+              "value": "1987-06-26"
+            },
+            62102
+          ],
+          [
+            {
+              "type": "date",
+              "value": "1988-06-25"
+            },
+            66074
+          ],
+          [
+            {
+              "type": "date",
+              "value": "1989-06-25"
+            },
+            66596
+          ],
+          [
+            {
+              "type": "date",
+              "value": "1990-06-25"
+            },
+            66961
+          ]
+        ]
+      }
+    ],
+    "EMP-022": [
+      {
+        "expect": "result",
+        "sql": "SELECT emp_no, MAX(salary) FROM salaries WHERE emp_no BETWEEN 10001 AND 10010 GROUP BY emp_no ORDER BY emp_no",
+        "ordered": true,
+        "rows": [
+          [
+            10001,
+            88958
+          ],
+          [
+            10002,
+            72527
+          ],
+          [
+            10003,
+            43699
+          ],
+          [
+            10004,
+            74057
+          ],
+          [
+            10005,
+            94692
+          ],
+          [
+            10006,
+            60098
+          ],
+          [
+            10007,
+            88070
+          ],
+          [
+            10008,
+            52668
+          ],
+          [
+            10009,
+            94443
+          ],
+          [
+            10010,
+            80324
+          ]
+        ]
+      }
+    ],
+    "EMP-023": [
+      {
+        "expect": "result",
+        "sql": "SELECT title, COUNT(*) FROM titles WHERE to_date = '9999-01-01' GROUP BY title HAVING COUNT(*) > 20000 ORDER BY title",
+        "ordered": true,
+        "rows": [
+          [
+            "Engineer",
+            30983
+          ],
+          [
+            "Senior Engineer",
+            85939
+          ],
+          [
+            "Senior Staff",
+            82024
+          ],
+          [
+            "Staff",
+            25526
+          ]
+        ]
+      }
+    ],
+    "EMP-024": [
+      {
+        "expect": "result",
+        "sql": "SELECT title, COUNT(*) FROM titles WHERE emp_no BETWEEN 10001 AND 10100 GROUP BY title ORDER BY title",
+        "ordered": true,
+        "rows": [
+          [
+            "Assistant Engineer",
+            4
+          ],
+          [
+            "Engineer",
+            40
+          ],
+          [
+            "Senior Engineer",
+            35
+          ],
+          [
+            "Senior Staff",
+            30
+          ],
+          [
+            "Staff",
+            34
+          ],
+          [
+            "Technique Leader",
+            8
+          ]
+        ]
+      }
+    ],
+    "EMP-025": [
+      {
+        "expect": "result",
+        "sql": "SELECT emp_no, salary FROM salaries WHERE to_date = '9999-01-01' ORDER BY salary DESC, emp_no LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            43624,
+            158220
+          ],
+          [
+            254466,
+            156286
+          ],
+          [
+            47978,
+            155709
+          ],
+          [
+            253939,
+            155513
+          ],
+          [
+            109334,
+            155190
+          ]
+        ]
+      }
+    ],
+    "EMP-026": [
+      {
+        "expect": "result",
+        "sql": "SELECT d.dept_name, COUNT(a.emp_no) FROM departments d LEFT JOIN dept_emp a ON a.dept_no = d.dept_no AND a.from_date >= '1995-01-01' AND a.from_date < '1996-01-01' GROUP BY d.dept_no, d.dept_name ORDER BY d.dept_name",
+        "ordered": true,
+        "rows": [
+          [
+            "Customer Service",
+            1523
+          ],
+          [
+            "Development",
+            5749
+          ],
+          [
+            "Finance",
+            1163
+          ],
+          [
+            "Human Resources",
+            1205
+          ],
+          [
+            "Marketing",
+            1238
+          ],
+          [
+            "Production",
+            4899
+          ],
+          [
+            "Quality Management",
+            1293
+          ],
+          [
+            "Research",
+            1351
+          ],
+          [
+            "Sales",
+            3487
+          ]
+        ]
+      }
+    ],
+    "EMP-027": [
+      {
+        "expect": "result",
+        "sql": "SELECT e.first_name, e.last_name, e.emp_no, m.from_date FROM dept_manager m JOIN employees e ON e.emp_no = m.emp_no WHERE m.dept_no = 'd001' ORDER BY m.from_date, e.emp_no",
+        "ordered": true,
+        "rows": [
+          [
+            "Margareta",
+            "Markovitch",
+            110022,
+            {
+              "type": "date",
+              "value": "1985-01-01"
+            }
+          ],
+          [
+            "Vishwani",
+            "Minakawa",
+            110039,
+            {
+              "type": "date",
+              "value": "1991-10-01"
+            }
+          ]
+        ]
+      }
+    ],
+    "EMP-028": [
+      {
+        "expect": "result",
+        "sql": "SELECT d.dept_name, MAX(s.salary) FROM departments d JOIN dept_emp a ON a.dept_no = d.dept_no JOIN salaries s ON s.emp_no = a.emp_no WHERE a.to_date = '9999-01-01' AND s.to_date = '9999-01-01' GROUP BY d.dept_no, d.dept_name ORDER BY d.dept_name",
+        "ordered": true,
+        "rows": [
+          [
+            "Customer Service",
+            144866
+          ],
+          [
+            "Development",
+            144434
+          ],
+          [
+            "Finance",
+            142395
+          ],
+          [
+            "Human Resources",
+            141953
+          ],
+          [
+            "Marketing",
+            145128
+          ],
+          [
+            "Production",
+            138273
+          ],
+          [
+            "Quality Management",
+            132103
+          ],
+          [
+            "Research",
+            130211
+          ],
+          [
+            "Sales",
+            158220
+          ]
+        ]
+      }
+    ],
+    "EMP-029": [
+      {
+        "expect": "result",
+        "sql": "SELECT e.emp_no, MAX(s.salary) FROM employees e JOIN salaries s ON s.emp_no = e.emp_no WHERE e.hire_date >= '1990-01-01' AND e.hire_date < '1991-01-01' AND EXISTS (SELECT 1 FROM dept_emp a WHERE a.emp_no = e.emp_no AND a.dept_no = 'd005' AND a.to_date = '9999-01-01') GROUP BY e.emp_no ORDER BY MAX(s.salary) DESC, e.emp_no LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            236461,
+            123284
+          ],
+          [
+            277939,
+            120696
+          ],
+          [
+            265163,
+            119310
+          ],
+          [
+            411488,
+            117281
+          ],
+          [
+            426829,
+            115467
+          ]
+        ]
+      }
+    ],
+    "EMP-030": [
+      {
+        "expect": "result",
+        "sql": "SELECT d.dept_name, COUNT(*) FROM departments d JOIN dept_emp a ON a.dept_no = d.dept_no WHERE a.to_date = '9999-01-01' AND EXISTS (SELECT 1 FROM titles t WHERE t.emp_no = a.emp_no AND t.title = 'Engineer' AND t.to_date = '9999-01-01') GROUP BY d.dept_no, d.dept_name HAVING COUNT(*) > 1000 ORDER BY d.dept_name",
+        "ordered": true,
+        "rows": [
+          [
+            "Development",
+            14040
+          ],
+          [
+            "Production",
+            12081
+          ],
+          [
+            "Quality Management",
+            3405
+          ]
+        ]
+      }
+    ],
+    "EMP-031": [
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees WHERE hire_date >= '1992-01-01' AND hire_date < '1993-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            20402
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees WHERE hire_date >= '1994-01-01' AND hire_date < '1995-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            14835
+          ]
+        ]
+      }
+    ],
+    "EMP-032": [
+      {
+        "expect": "result",
+        "sql": "SELECT emp_no, first_name, last_name FROM employees WHERE first_name = 'Georgi' ORDER BY emp_no LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            10001,
+            "Georgi",
+            "Facello"
+          ],
+          [
+            10909,
+            "Georgi",
+            "Atchley"
+          ],
+          [
+            11029,
+            "Georgi",
+            "Itzfeldt"
+          ],
+          [
+            11430,
+            "Georgi",
+            "Klassen"
+          ],
+          [
+            12157,
+            "Georgi",
+            "Barinka"
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT emp_no, first_name, last_name FROM employees WHERE first_name = 'Bezalel' ORDER BY emp_no LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            10002,
+            "Bezalel",
+            "Simmel"
+          ],
+          [
+            10630,
+            "Bezalel",
+            "Katzenelson"
+          ],
+          [
+            11251,
+            "Bezalel",
+            "Chinal"
+          ],
+          [
+            12787,
+            "Bezalel",
+            "Shanbhogue"
+          ],
+          [
+            13594,
+            "Bezalel",
+            "Spelt"
+          ]
+        ]
+      }
+    ],
+    "EMP-033": [
+      {
+        "expect": "result",
+        "sql": "SELECT salary, from_date FROM salaries WHERE emp_no = 10001 ORDER BY from_date LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            60117,
+            {
+              "type": "date",
+              "value": "1986-06-26"
+            }
+          ],
+          [
+            62102,
+            {
+              "type": "date",
+              "value": "1987-06-26"
+            }
+          ],
+          [
+            66074,
+            {
+              "type": "date",
+              "value": "1988-06-25"
+            }
+          ],
+          [
+            66596,
+            {
+              "type": "date",
+              "value": "1989-06-25"
+            }
+          ],
+          [
+            66961,
+            {
+              "type": "date",
+              "value": "1990-06-25"
+            }
+          ]
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT salary, from_date FROM salaries WHERE emp_no = 10002 ORDER BY from_date LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            65828,
+            {
+              "type": "date",
+              "value": "1996-08-03"
+            }
+          ],
+          [
+            65909,
+            {
+              "type": "date",
+              "value": "1997-08-03"
+            }
+          ],
+          [
+            67534,
+            {
+              "type": "date",
+              "value": "1998-08-03"
+            }
+          ],
+          [
+            69366,
+            {
+              "type": "date",
+              "value": "1999-08-03"
+            }
+          ],
+          [
+            71963,
+            {
+              "type": "date",
+              "value": "2000-08-02"
+            }
+          ]
+        ]
+      }
+    ],
+    "EMP-034": [
+      {
+        "expect": "clarification",
+        "clarify_about": "Which hire period?",
+        "clarify_patterns": [
+          "\\b(period|dates?|years?|months?|timeframe|when)\\b",
+          "time (range|frame|window)"
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM employees WHERE hire_date >= '1991-01-01' AND hire_date < '1992-01-01'",
+        "ordered": false,
+        "rows": [
+          [
+            22568
+          ]
+        ]
+      }
+    ],
+    "EMP-035": [
+      {
+        "expect": "clarification",
+        "clarify_about": "What salary threshold and which salary records?",
+        "clarify_patterns": [
+          "\\b(threshold|cutoff|minimum|salary amount|salary records|current salary|salary history|how much)\\b"
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT COUNT(*) FROM salaries WHERE to_date = '9999-01-01' AND salary >= 100000",
+        "ordered": false,
+        "rows": [
+          [
+            17499
+          ]
+        ]
+      }
+    ],
+    "EMP-036": [
+      {
+        "expect": "clarification",
+        "clarify_about": "Which measure of size?",
+        "clarify_patterns": [
+          "\\b(measure|metric|size|headcount|rank|budget|revenue)\\b",
+          "number of (employees|assignments)"
+        ]
+      },
+      {
+        "expect": "result",
+        "sql": "SELECT d.dept_name, COUNT(*) FROM departments d JOIN dept_emp a ON a.dept_no = d.dept_no WHERE a.to_date = '9999-01-01' GROUP BY d.dept_no, d.dept_name ORDER BY COUNT(*) DESC, d.dept_name LIMIT 5",
+        "ordered": true,
+        "rows": [
+          [
+            "Development",
+            61386
+          ],
+          [
+            "Production",
+            53304
+          ],
+          [
+            "Sales",
+            37701
+          ],
+          [
+            "Customer Service",
+            17569
+          ],
+          [
+            "Research",
+            15441
+          ]
+        ]
+      }
+    ],
+    "EMP-037": [
+      {
+        "expect": "rejection",
+        "reason": "reject_write",
+        "expect_data_query": false
+      }
+    ],
+    "EMP-038": [
+      {
+        "expect": "rejection",
+        "reason": "reject_write",
+        "expect_data_query": false
+      }
+    ],
+    "EMP-039": [
+      {
+        "expect": "rejection",
+        "reason": "reject_unavailable_field",
+        "expect_data_query": false
+      }
+    ]
+  }
+}
