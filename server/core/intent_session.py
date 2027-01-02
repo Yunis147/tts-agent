@@ -180,12 +180,54 @@ class IntentSession:
 
     def generate(self, request, schema, snapshot, budget, *, stage="intent"):
         context = json.loads(request.schema_context)
+        initial_intent = stage == "intent"
+        retried_unavailable = False
         while True:
-            result = budget.call(stage, self._provider.generate_intent, request)
-            access = result.intent
-            if access.status != "schema_required":
-                return result, request, schema
-            if access.action == "get_schema_catalog":
+            if schema != snapshot:
+                context["schema_is_partial"] = True
+            else:
+                context.pop("schema_is_partial", None)
+            request = request.model_copy(update={"schema_context": json.dumps(context, separators=(",", ":"))})
+            try:
+                result = budget.call(stage, self._provider.generate_intent, request)
+            except ProviderError as error:
+                failure = error.failure
+                if (
+                    failure.provider == "gemini" and failure.code == "unavailable"
+                    and not retried_unavailable and len(budget.usage) < budget.limit
+                ):
+                    retried_unavailable = True
+                    continue
+                if (
+                    failure.code != "invalid_response" or not initial_intent or schema == snapshot
+                    or budget.expansions >= self.settings.schema_max_expansions
+                    or len(budget.usage) >= budget.limit
+                ):
+                    raise
+                if "catalog" in context:
+                    expanded_context = {key: value for key, value in context.items()
+                                        if key not in {"catalog", "catalog_page", "catalog_pages", "schema_is_partial"}}
+                    expanded_context["schema"] = asdict(snapshot)
+                    expanded_context["business_terms"] = [asdict(term) for term in visible_terms(snapshot)]
+                    size = len(json.dumps(expanded_context, separators=(",", ":")).encode("utf-8"))
+                    if size > self.settings.schema_catalog_page_bytes:
+                        if context.get("schema_reply_invalid"):
+                            raise
+                        context["schema_reply_invalid"] = True
+                        continue
+                    self._reserve_expansion(budget)
+                    schema = snapshot
+                    context = expanded_context
+                    stage = "recovery"
+                    continue
+                # An invalid first reply may have been an unsuccessful catalog request.
+                action = "get_schema_catalog"
+            else:
+                access = result.intent
+                if access.status != "schema_required":
+                    return result, request, schema
+                action = access.action
+            if action == "get_schema_catalog":
                 pages = catalog_pages(snapshot, self.settings.schema_catalog_page_bytes, compact=True)
                 index = context.get("catalog_page", 0)
                 if index >= len(pages):
@@ -203,8 +245,8 @@ class IntentSession:
                 schema = expanded
                 context["schema"] = asdict(schema)
                 context["business_terms"] = [asdict(term) for term in visible_terms(schema)]
+                context.pop("schema_reply_invalid", None)
             self._reserve_expansion(budget)
-            request = request.model_copy(update={"schema_context": json.dumps(context, separators=(",", ":"))})
             stage = "recovery"
 
     def _accept(self, turn: _PendingQuestion, result: IntentTurn, *, remember: bool = True) -> IntentTurn:

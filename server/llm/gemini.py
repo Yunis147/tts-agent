@@ -52,13 +52,13 @@ class GeminiProvider:
             code = error_for_status(exc.code)
             if exc.status == "RESOURCE_EXHAUSTED":
                 code = "quota_exceeded"
-            raise self._failure(code, status_code=exc.code) from None
-        except httpx.TimeoutException:
-            raise self._failure("timeout") from None
-        except httpx.RequestError:
-            raise self._failure("unavailable") from None
+            raise self._failure(code, status_code=exc.code, detail=f"HTTP {exc.code}") from None
+        except httpx.TimeoutException as exc:
+            raise self._failure("timeout", detail=type(exc).__name__) from None
+        except httpx.RequestError as exc:
+            raise self._failure("unavailable", detail=type(exc).__name__) from None
         except ValueError:
-            raise self._failure("invalid_response") from None
+            raise self._failure("invalid_response", detail="Could not decode the Gemini API response") from None
 
         metadata = response.usage_metadata
         usage = TokenUsage(
@@ -76,14 +76,15 @@ class GeminiProvider:
             if finish in {"SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "RECITATION"}:
                 raise self._failure("blocked", usage=usage)
             if finish not in (None, "STOP", "FINISH_REASON_UNSPECIFIED"):
-                raise self._failure("invalid_response", usage=usage)
+                raise self._failure("invalid_response", usage=usage, detail=f"Finish reason: {finish}")
         return parse_response(response.text, response_type, provider="gemini", model=self.model, usage=usage), usage
 
     def _failure(
-        self, code: ErrorCode, *, status_code: int | None = None, usage: TokenUsage = TokenUsage()
+        self, code: ErrorCode, *, status_code: int | None = None, usage: TokenUsage = TokenUsage(),
+        detail: str | None = None,
     ) -> ProviderError:
         return ProviderError(
             ProviderFailure(
                 code=code, provider="gemini", model=self.model, status_code=status_code, usage=usage
-            )
+            ), detail=detail,
         )

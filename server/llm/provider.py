@@ -27,9 +27,10 @@ class SQLReviewer(Protocol):
 
 
 class ProviderError(RuntimeError):
-    def __init__(self, failure: ProviderFailure) -> None:
+    def __init__(self, failure: ProviderFailure, *, detail: str | None = None) -> None:
         self.failure = failure
-        super().__init__(f"{failure.provider} provider failed ({failure.code})")
+        message = f"{failure.provider} provider failed ({failure.code})"
+        super().__init__(f"{message}: {detail}" if detail else message)
 
 
 def error_for_status(status: int) -> ErrorCode:
@@ -49,14 +50,16 @@ def error_for_status(status: int) -> ErrorCode:
 def parse_response(
     content: object, response_type: type[Response], *, provider: ProviderName, model: str, usage: TokenUsage
 ) -> Response:
+    detail = "No response text"
     if isinstance(content, str):
         try:
             return response_type.model_validate_json(content)
-        except ValidationError:
-            pass
+        except ValidationError as exc:
+            kinds = sorted({item["type"] for item in exc.errors(include_input=False)})
+            detail = "Response validation: " + ", ".join(kinds)
     # Keep the response body and validation input out of the failure and traceback.
     raise ProviderError(
-        ProviderFailure(code="invalid_response", provider=provider, model=model, usage=usage)
+        ProviderFailure(code="invalid_response", provider=provider, model=model, usage=usage), detail=detail,
     )
 
 

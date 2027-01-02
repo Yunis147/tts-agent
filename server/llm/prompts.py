@@ -8,8 +8,9 @@ when the request can be represented with the schema and the supported SELECT
 operations. For a count of all rows, use one count metric with no field, no
 projections, and no grouping. A count does not require any data values.
 Return clarification with one question when a detail is ambiguous. Return
-unsupported with a short reason when the request needs a write, an unavailable
-entity or field, or a feature outside the plan contract. Return JSON only.
+unsupported with a short reason when the request needs a write, an entity or
+field confirmed unavailable, or a feature outside the plan contract. A partial
+schema cannot establish that an entity or field is unavailable. Return JSON only.
 
 Example question: How many books are there?
 Example schema_context: books(id INTEGER PRIMARY KEY, title VARCHAR)
@@ -66,16 +67,32 @@ Do not rewrite or execute the query."""
 
 
 def intent_prompt(request: IntentRequest) -> str:
-    prompt = SYSTEM_PROMPT + """
-If metadata is missing, request it before planning. Return
-{"status":"schema_required","action":"get_schema_catalog","reason":"Need to locate a field"}
-or {"status":"schema_required","action":"get_table_schema","tables":["exact_table"],"reason":"Need more columns"}.
-For paged catalogs, request the next page only if needed. Use the catalog to identify tables and request details before referencing them.
-"""
+    prompt = SYSTEM_PROMPT
     try:
         context = json.loads(request.schema_context)
     except ValueError:
         context = None
+    if isinstance(context, dict) and context.get("schema_is_partial"):
+        prompt += """
+
+The supplied schema is partial. If a read-only question needs a table or column
+absent from schema.tables, request more metadata before returning unsupported.
+If you know the exact table name, request its details. If the name is unclear,
+request the catalog. When a matching table appears in the catalog, request its
+details before using it in a plan. A catalog entry is only a lookup hint.
+Return one of these minimal objects, without a plan:
+{"status":"schema_required","action":"get_schema_catalog"}
+or {"status":"schema_required","action":"get_table_schema","tables":["exact_table"]}.
+For paged catalogs, request the next page only if needed and if more pages remain.
+"""
+        if context.get("catalog"):
+            prompt += """
+The supplied catalog lists table names you can request by using get_table_schema.
+To request a matching entry, copy its exact name into the tables array. Use
+get_schema_catalog only to look for a match on another available page.
+"""
+        if context.get("schema_reply_invalid"):
+            prompt += "\nThe previous reply could not be read. Use the minimal JSON object shown above for a schema request.\n"
     if isinstance(context, dict) and isinstance(context.get("schema"), dict) and context["schema"].get("relationships"):
         prompt += """
 

@@ -2,6 +2,7 @@ from datetime import date
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic_core import PydanticCustomError
 
 
 class Contract(BaseModel):
@@ -180,9 +181,14 @@ class IntentResponse(Contract):
     @model_validator(mode="after")
     def check_outcome(self) -> Self:
         if self.status == "schema_required":
-            if (self.plan is not None or self.message is not None or not self.reason or
-                    not self.action or bool(self.tables) != (self.action == "get_table_schema")):
-                raise ValueError("Invalid schema access request")
+            if self.plan is not None:
+                raise PydanticCustomError("schema_request_with_plan", "Schema requests cannot include a query plan")
+            if self.action is None:
+                raise PydanticCustomError("schema_action_missing", "Schema requests require an action")
+            if self.action == "get_table_schema" and not self.tables:
+                raise PydanticCustomError("schema_table_names_missing", "Table detail requests require exact table names")
+            if self.action == "get_schema_catalog" and self.tables:
+                raise PydanticCustomError("schema_catalog_with_table_names", "Catalog requests cannot include table names")
             return self
         if self.action or self.reason or self.tables:
             raise ValueError("Schema access requires schema_required status")
