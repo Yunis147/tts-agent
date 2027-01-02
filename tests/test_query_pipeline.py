@@ -1,5 +1,6 @@
 from datetime import date
 from itertools import permutations
+import json
 
 import mysql.connector
 import pytest
@@ -11,6 +12,7 @@ from server.core.schema_context import SchemaCache
 from server.database.execution_errors import QueryExecutionError, classify_mysql_error
 from server.database.executor import ExecutionResult
 from server.llm.mock import MockProvider
+from server.llm.provider import ProviderError
 from server.models.intent import IntentResponse, QueryPlan
 from server.models.provider import ProviderFailure
 from server.models.review import ReviewAdvice, ReviewResult
@@ -289,6 +291,88 @@ def test_selector_quota_failure_does_not_retry():
     result = pipeline(RecordingProvider(failure), executor, schema_small_max_columns=2).submit("Count customers")
     assert result.code == "quota_exceeded" and result.model_calls == 1
     assert not executor.payloads
+
+
+def test_invalid_planner_reply_on_partial_schema_retries_with_catalog():
+    from server.models.schema_selection import TableSelection, SelectedTable
+
+    selection = TableSelection(selected_tables=(SelectedTable(name="customers", columns=("id",)),))
+    invalid = ProviderFailure(code="invalid_response", provider="mock", model="test")
+    details = IntentResponse(status="schema_required", action="get_table_schema", tables=("customers",), reason="Need city")
+    provider = RecordingProvider(selection, invalid, details, plan(projections=("customers.city",)))
+    executor = RecordingExecutor()
+    result = pipeline(provider, executor, schema_small_max_columns=2).submit("List cities")
+
+    assert result.status == "success"
+    assert result.model_stages == ("selection", "intent", "recovery", "recovery")
+    assert result.schema_expansions == 2
+    first, retry, expanded = (json.loads(request.schema_context) for request in provider.requests)
+    assert first["schema_is_partial"] and "catalog" not in first
+    assert retry["catalog"] == [{"name": "customers", "columns": ["id", "city", "name"]}]
+    assert "schema_is_partial" not in expanded
+    assert len(executor.payloads) == 1
+
+
+@pytest.mark.parametrize("page_bytes, succeeds", [(64000, True), (100, False)])
+def test_full_schema_fallback_after_two_invalid_planner_replies(page_bytes, succeeds):
+    from server.models.schema_selection import TableSelection, SelectedTable
+
+    selection = TableSelection(selected_tables=(SelectedTable(name="customers", columns=("id",)),))
+    invalid = ProviderFailure(code="invalid_response", provider="mock", model="test")
+    final = plan(projections=("customers.city",)) if succeeds else invalid
+    provider = RecordingProvider(selection, invalid, invalid, final)
+    executor = RecordingExecutor()
+    result = pipeline(provider, executor, schema_small_max_columns=2,
+                      schema_catalog_page_bytes=page_bytes).submit("List cities")
+
+    assert (result.status == "success") is succeeds
+    assert result.schema_expansions == (2 if succeeds else 1)
+    assert len(executor.payloads) == int(succeeds)
+    if succeeds:
+        context = json.loads(provider.requests[-1].schema_context)
+        assert "schema_is_partial" not in context and "catalog" not in context
+    else:
+        assert result.code == "invalid_response" and len(provider.requests) == 3
+        assert json.loads(provider.requests[-1].schema_context)["schema_reply_invalid"]
+
+
+def test_catalog_format_retry_recovers_without_full_schema_fallback():
+    from server.models.schema_selection import TableSelection, SelectedTable
+
+    selection = TableSelection(selected_tables=(SelectedTable(name="customers", columns=("id",)),))
+    catalog = IntentResponse.model_validate_json('{"status":"schema_required","action":"get_schema_catalog"}')
+    details = IntentResponse.model_validate_json(
+        '{"status":"schema_required","action":"get_table_schema","tables":["customers"],"message":"Need city"}'
+    )
+    invalid = ProviderFailure(code="invalid_response", provider="mock", model="test")
+    provider = RecordingProvider(selection, catalog, invalid, details, plan(projections=("customers.city",)))
+    executor = RecordingExecutor()
+    result = pipeline(provider, executor, schema_small_max_columns=2,
+                      schema_catalog_page_bytes=100).submit("List cities")
+
+    assert result.status == "success" and result.schema_expansions == 2
+    assert result.model_stages == ("selection", "intent", "recovery", "recovery", "recovery")
+    assert json.loads(provider.requests[-2].schema_context)["schema_reply_invalid"]
+    assert "schema_reply_invalid" not in json.loads(provider.requests[-1].schema_context)
+    assert len(executor.payloads) == 1
+
+
+def test_gemini_planner_retries_unavailable_within_model_budget(monkeypatch):
+    provider = RecordingProvider(COUNT)
+    generate = provider.generate_intent
+    requests = []
+
+    def temporarily_unavailable(request):
+        requests.append(request)
+        if len(requests) == 1:
+            raise ProviderError(ProviderFailure(code="unavailable", provider="gemini", model="test"))
+        return generate(request)
+
+    monkeypatch.setattr(provider, "generate_intent", temporarily_unavailable)
+    result = pipeline(provider, RecordingExecutor(), max_llm_calls_per_turn=2).submit("Count customers")
+    assert result.status == "success" and result.model_stages == ("intent", "intent")
+    assert result.model_calls == 2 and result.schema_expansions == 0
+    assert requests[0] == requests[1]
 
 
 def test_repeated_catalog_request_fails_without_execution():

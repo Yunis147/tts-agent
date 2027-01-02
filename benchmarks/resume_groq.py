@@ -33,14 +33,25 @@ SCHEMA_REGRESSION_PATH = GROQ_RUNS / "rechecks" / "sakila-schema-regression.json
 SAKILA_FULL_PATH = GROQ_RUNS / "rechecks" / "sakila-full.json"
 EMPLOYEES_PATH = GROQ_RUNS / "employees-groq-gpt-oss-120b.json"
 EMPLOYEES_FAILURES_PATH = GROQ_RUNS / "employees-groq-gpt-oss-120b-failed-retry.json"
+EMPLOYEES_SCHEMA_PATH = GROQ_RUNS / "rechecks" / "employees-schema-regression.json"
 SCHEMA_REGRESSION_IDS = ("SAK-035", "SAK-042", "SAK-046")
 UNSCORED = {"authentication", "model_not_found", "quota_exceeded", "timeout", "unavailable"}
 
 
 def read_json(path):
+    if path in {EMPLOYEES_PATH, EMPLOYEES_FAILURES_PATH, EMPLOYEES_SCHEMA_PATH} and EMPLOYEES_PATH.exists():
+        employees = json.loads(EMPLOYEES_PATH.read_text(encoding="utf-8"))
+        if "source_runs" in employees:
+            return restore_run(employees, path)
+        if path == EMPLOYEES_PATH:
+            return employees
     if path.exists() or path.parent != GROQ_RUNS or path == COMBINED_PATH or not COMBINED_PATH.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     combined = json.loads(COMBINED_PATH.read_text(encoding="utf-8"))
+    return restore_run(combined, path)
+
+
+def restore_run(combined, path):
     source = combined["source_runs"].get(path.name)
     if source is None:
         raise FileNotFoundError(path)
@@ -232,8 +243,10 @@ def main():
     mode.add_argument("--sakila-full", action="store_true", help="Run all 46 Sakila cases against the current implementation.")
     mode.add_argument("--employees", action="store_true", help="Run or resume all 39 Employees cases.")
     mode.add_argument("--employees-failures", action="store_true", help="Retry only failed cases from the completed Employees run.")
+    mode.add_argument("--employees-schema-regression", action="store_true",
+                      help="Recheck the original Employees failures after adaptive schema selection.")
     args = parser.parse_args()
-    database = "employees" if args.employees or args.employees_failures else "sakila"
+    database = "employees" if args.employees or args.employees_failures or args.employees_schema_regression else "sakila"
     report_path = REPORT_PATH
     if args.remaining_failures:
         report_path = REMAINING_PATH
@@ -249,6 +262,8 @@ def main():
         report_path = EMPLOYEES_PATH
     elif args.employees_failures:
         report_path = EMPLOYEES_FAILURES_PATH
+    elif args.employees_schema_regression:
+        report_path = EMPLOYEES_SCHEMA_PATH
     try:
         report = read_json(report_path)
     except FileNotFoundError:
@@ -260,6 +275,7 @@ def main():
             SAKILA_FULL_PATH: post_change_report,
             EMPLOYEES_PATH: employees_report,
             EMPLOYEES_FAILURES_PATH: employees_failures_report,
+            EMPLOYEES_SCHEMA_PATH: employees_failures_report,
         }
         if report_path not in initializers:
             raise
@@ -325,6 +341,16 @@ def main():
         nonlocal last_request
         if request.method != "POST" or str(request.url) != ENDPOINT:
             raise RuntimeError("Unexpected HTTP destination for the Groq benchmark.")
+        if args.employees_schema_regression:
+            payload = json.loads(request.content)
+            user_message = json.loads(payload["messages"][1]["content"])
+            if "catalog" in user_message:
+                schema = user_message["catalog"]
+                stage = "selection_catalog"
+            else:
+                schema = json.loads(user_message["schema_context"])["schema"]
+                stage = "planner_schema"
+            trace.append({"stage": stage, "tables": [table["name"] for table in schema["tables"]]})
         for attempt in range(3):
             sleep(max(0, 17 - (monotonic() - last_request)))
             last_request = monotonic()
@@ -339,6 +365,14 @@ def main():
             response.close()
             print(f"Groq rate limit. Retrying in {delay} seconds.", flush=True)
 
+    if args.employees_schema_regression:
+        fields = {
+            "schema_small_max_tables", "schema_small_max_columns", "schema_catalog_page_bytes",
+            "schema_max_expansions", "max_llm_calls_per_turn", "select_timeout_ms", "max_result_rows",
+        }
+        settings = app.model_dump(include=fields)
+        if report.setdefault("settings", settings) != settings:
+            parser.error("Restore the original benchmark settings to resume this checkpoint.")
     report.setdefault("started_at", datetime.now(UTC).isoformat())
     report_path.parent.mkdir(parents=True, exist_ok=True)
     checkpoint(report_path, report)
